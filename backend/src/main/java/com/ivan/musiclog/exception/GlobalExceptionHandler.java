@@ -1,72 +1,75 @@
 package com.ivan.musiclog.exception;
 
-import com.ivan.musiclog.entity.AlbumListen;
+import com.ivan.musiclog.dto.ApiError;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.stream.Collectors;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<?> handleValidation(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) {
 
-        Map<String, String> errors = new HashMap<>();
+        String message = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .collect(Collectors.joining(", "));
 
-        ex.getBindingResult().getFieldErrors().forEach(error -> {
-            errors.put(error.getField(), error.getDefaultMessage());
-        });
-
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(errors);
+        return ResponseEntity.badRequest()
+                .body(new ApiError(HttpStatus.BAD_REQUEST.value(), message));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<?> handleConflict (IllegalArgumentException ex) {
+    public ResponseEntity<ApiError> handleConflict(IllegalArgumentException ex) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
-                .body(ex.getMessage());
+                .body(new ApiError(HttpStatus.CONFLICT.value(), ex.getMessage()));
     }
 
     @ExceptionHandler(DuplicateAlbumReviewException.class)
-    public ResponseEntity<?> handleConflict (DuplicateAlbumReviewException ex) {
+    public ResponseEntity<ApiError> handleConflict(DuplicateAlbumReviewException ex) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
-                .body(ex.getMessage());
+                .body(new ApiError(HttpStatus.CONFLICT.value(), ex.getMessage()));
     }
 
     @ExceptionHandler(AlbumReviewNotFoundException.class)
-    public ResponseEntity<?> handleNotFound (AlbumReviewNotFoundException ex) {
+    public ResponseEntity<ApiError> handleNotFound(AlbumReviewNotFoundException ex) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(ex.getMessage());
+                .body(new ApiError(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
     }
 
     @ExceptionHandler(com.ivan.musiclog.exception.AccessDeniedException.class)
-    public ResponseEntity<?> handleDeniedAccess (AccessDeniedException ex) {
+    public ResponseEntity<ApiError> handleDeniedAccess(com.ivan.musiclog.exception.AccessDeniedException ex) {
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
-                .body(ex.getMessage());
+                .body(new ApiError(HttpStatus.FORBIDDEN.value(), ex.getMessage()));
     }
 
     @ExceptionHandler(SpotifyNotFoundException.class)
-    public ResponseEntity<?> handleSpotifyNotFound (SpotifyNotFoundException ex) {
+    public ResponseEntity<ApiError> handleSpotifyNotFound(SpotifyNotFoundException ex) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(ex.getMessage());
+                .body(new ApiError(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
     }
 
     @ExceptionHandler(AlbumListenNotFoundException.class)
-    public ResponseEntity<?> handleAlbumListenNotFound (AlbumListenNotFoundException ex) {
+    public ResponseEntity<ApiError> handleAlbumListenNotFound(AlbumListenNotFoundException ex) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(ex.getMessage());
+                .body(new ApiError(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
     }
 
- }
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiError> handleResponseStatusException(ResponseStatusException ex) {
+        String reason = ex.getReason() != null ? ex.getReason() : "Error";
+        return ResponseEntity.status(ex.getStatusCode())
+                .body(new ApiError(ex.getStatusCode().value(), reason));
+    }
+}
