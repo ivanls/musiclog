@@ -7,7 +7,6 @@ import com.ivan.musiclog.dto.SpotifyTrackResponse;
 import com.ivan.musiclog.service.SpotifyService;
 import org.springframework.web.bind.annotation.*;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api/spotify")
 public class SpotifyController {
