@@ -1,5 +1,7 @@
 package com.ivan.musiclog;
 
+import com.ivan.musiclog.dto.LoginRequest;
+import com.ivan.musiclog.dto.LoginResponse;
 import com.ivan.musiclog.dto.RegisterRequest;
 import com.ivan.musiclog.dto.RegisterResponse;
 import com.ivan.musiclog.entity.User;
@@ -13,14 +15,17 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class AuthServiceTest {
@@ -40,21 +45,23 @@ public class AuthServiceTest {
     @InjectMocks
     private AuthService authService;
 
+    private UserDetails userDetails(String username) {
+        return org.springframework.security.core.userdetails.User
+                .withUsername(username)
+                .password("encodedPassword123")
+                .authorities("USER")
+                .build();
+    }
+
     @Test
     void registerShouldCreateUserWhenDataIsValid() {
 
-        // Arrange: preparamos la petición
         RegisterRequest request = new RegisterRequest("ivan", "ivan123@gmail.com", "admin123");
 
-        // Simulamos que el usuario y el email no existen
         when(userRepository.findByUsername(request.getUsername())).thenReturn(Optional.empty());
-
         when(userRepository.findByEmail(request.getEmail())).thenReturn(Optional.empty());
-
-        // Simulamos la codificación de la contraseña
         when(passwordEncoder.encode(request.getPassword())).thenReturn("encodedPassword123");
 
-        // Simulamos el usuario que devuelve userRepository.save()
         User savedUserMock = new User();
         savedUserMock.setId(1L);
         savedUserMock.setUsername("ivan");
@@ -63,42 +70,103 @@ public class AuthServiceTest {
 
         when(userRepository.save(any(User.class))).thenReturn(savedUserMock);
 
-        // Act: ejecutamos el registro
         RegisterResponse response = authService.register(request);
 
-        // Assert: comprobamos que se devuelve una respuesta
         assertNotNull(response);
+        assertEquals(1L, response.getId());
+        assertEquals("ivan", response.getUsername());
 
-        // Verify: capturamos el usuario enviado al repositorio
         ArgumentCaptor<User> userArgumentCaptor = ArgumentCaptor.forClass(User.class);
-
         verify(userRepository).save(userArgumentCaptor.capture());
 
         User savedUser = userArgumentCaptor.getValue();
-
-        // Comprobamos los datos del usuario guardado
         assertEquals("ivan", savedUser.getUsername());
         assertEquals("ivan123@gmail.com", savedUser.getEmail());
         assertEquals("encodedPassword123", savedUser.getPassword());
-
-        // Comprobamos que la contraseña original no se guarda
         assertNotEquals("admin123", savedUser.getPassword());
+
+        verify(passwordEncoder).encode("admin123");
     }
 
+    @Test
     void registerShouldThrowExceptionWhenUsernameAlreadyExists() {
 
+        RegisterRequest request = new RegisterRequest("ivan", "ivan123@gmail.com", "admin123");
+
+        when(userRepository.findByUsername("ivan")).thenReturn(Optional.of(new User()));
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> authService.register(request)
+        );
+
+        assertEquals("Username already exists", exception.getMessage());
+
+        verify(userRepository, never()).findByEmail(any());
+        verify(userRepository, never()).save(any(User.class));
+        verifyNoInteractions(passwordEncoder);
     }
 
+    @Test
     void registerShouldThrowExceptionWhenEmailAlreadyExists() {
 
+        RegisterRequest request = new RegisterRequest("ivan", "ivan123@gmail.com", "admin123");
+
+        when(userRepository.findByUsername("ivan")).thenReturn(Optional.empty());
+        when(userRepository.findByEmail("ivan123@gmail.com")).thenReturn(Optional.of(new User()));
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> authService.register(request)
+        );
+
+        assertEquals("Email already exists", exception.getMessage());
+
+        verify(userRepository, never()).save(any(User.class));
+        verifyNoInteractions(passwordEncoder);
     }
 
+    @Test
     void loginShouldReturnTokenWhenAuthenticationSucceeds() {
 
+        UserDetails userDetails = userDetails("ivan");
+        Authentication authentication =
+                new UsernamePasswordAuthenticationToken(
+                        userDetails, null, userDetails.getAuthorities()
+                );
+
+        when(authenticationManager.authenticate(any(Authentication.class)))
+                .thenReturn(authentication);
+        when(jwtService.generateToken(userDetails)).thenReturn("jwt-token");
+
+        LoginResponse response = authService.login(new LoginRequest("ivan", "admin123"));
+
+        assertNotNull(response);
+        assertEquals("jwt-token", response.getToken());
+
+        ArgumentCaptor<Authentication> authenticationCaptor =
+                ArgumentCaptor.forClass(Authentication.class);
+        verify(authenticationManager).authenticate(authenticationCaptor.capture());
+
+        assertEquals("ivan", authenticationCaptor.getValue().getPrincipal());
+        assertEquals("admin123", authenticationCaptor.getValue().getCredentials());
+
+        verify(jwtService).generateToken(userDetails);
     }
 
+    @Test
     void loginShouldPropagateExceptionWhenBadCredentials() {
 
+        when(authenticationManager.authenticate(any(Authentication.class)))
+                .thenThrow(new BadCredentialsException("Bad credentials"));
+
+        BadCredentialsException exception = assertThrows(
+                BadCredentialsException.class,
+                () -> authService.login(new LoginRequest("ivan", "wrong-password"))
+        );
+
+        assertEquals("Bad credentials", exception.getMessage());
+
+        verifyNoInteractions(jwtService);
     }
 }
-
