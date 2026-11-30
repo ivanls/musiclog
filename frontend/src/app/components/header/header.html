@@ -1,0 +1,12 @@
+<header>
+  <a routerLink="/">MusicLog</a>
+
+  <nav>
+    <a routerLink="/login">Login</a>
+
+    @if (auth.isLoggedIn()) {
+      <span>Hola, {{ auth.username() }}</span>
+      <button (click)="logout()">Salir</button>
+    }
+  </nav>
+</header>
