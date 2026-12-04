@@ -1,5 +1,7 @@
 package com.ivan.musiclog.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ivan.musiclog.dto.ApiError;
 import com.ivan.musiclog.security.CustomUserDetailsService;
 import com.ivan.musiclog.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
@@ -22,13 +24,16 @@ public class SecurityConfig {
 
     private final CustomUserDetailsService customUserDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final ObjectMapper objectMapper;
 
     public SecurityConfig(
             CustomUserDetailsService customUserDetailsService,
-            JwtAuthenticationFilter jwtAuthenticationFilter) {
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            ObjectMapper objectMapper) {
 
         this.customUserDetailsService = customUserDetailsService;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.objectMapper = objectMapper;
     }
 
     @Bean
@@ -57,10 +62,23 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.exceptionHandling(ex -> ex
+                .authenticationEntryPoint((request, response, authException) -> {
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("application/json");
+                    response.getWriter().write(
+                            objectMapper.writeValueAsString(
+                                    new ApiError(HttpServletResponse.SC_UNAUTHORIZED, "No autenticado o token inválido")
+                            )
+                    );
+                })
                 .accessDeniedHandler((request, response, exception) -> {
-                    System.out.println("Acceso denegado a: " + request.getRequestURI());
-                    System.out.println("Motivo: " + exception.getMessage());
-                    response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType("application/json");
+                    response.getWriter().write(
+                            objectMapper.writeValueAsString(
+                                    new ApiError(HttpServletResponse.SC_FORBIDDEN, "Acceso denegado")
+                            )
+                    );
                 })
         );
 

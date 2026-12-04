@@ -1,5 +1,6 @@
 package com.ivan.musiclog.service;
 
+import com.ivan.musiclog.dto.ArtistResponse;
 import com.ivan.musiclog.entity.Artist;
 import com.ivan.musiclog.repository.ArtistRepository;
 import org.springframework.stereotype.Service;
@@ -15,9 +16,19 @@ public class ArtistService {
         this.artistRepository = artistRepository;
     }
 
-    public List<Artist> getAllArtists() {
-        return artistRepository.findAll();
+    public List<ArtistResponse> getAllArtists() {
+        return artistRepository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-
+    private ArtistResponse toResponse(Artist artist) {
+        return new ArtistResponse(
+                artist.getId(),
+                artist.getSpotifyArtistId(),
+                artist.getName(),
+                artist.getImageUrl(),
+                artist.getBiography()
+        );
+    }
 }

@@ -9,6 +9,10 @@ import java.util.List;
 
 public interface AlbumReviewRepository extends JpaRepository<AlbumReview, Long> {
 
+    boolean existsByAlbumListen_Id(Long albumListenId);
+
+    java.util.Optional<AlbumReview> findTopByAlbumListen_User_IdAndAlbumListen_Album_SpotifyAlbumIdOrderByCreatedAtDesc(Long userId, String spotifyAlbumId);
+
     List<AlbumReview> findByAlbumListen_Album_SpotifyAlbumId(String spotifyAlbumId);
 
     Page<AlbumReview> findByAlbumListen_User_IdAndAlbumListen_Album_SpotifyAlbumIdOrderByAlbumListen_ListenedAtDesc(

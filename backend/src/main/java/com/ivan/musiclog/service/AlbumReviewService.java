@@ -62,6 +62,9 @@ public class AlbumReviewService {
         } else {
             if (!listen.isListened()) {
                 listen.setListened(true);
+                if (listen.getListenedAt() == null) {
+                    listen.setListenedAt(LocalDateTime.now());
+                }
                 listen = albumListenRepository.save(listen);
             }
         }

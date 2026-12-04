@@ -1,6 +1,6 @@
 package com.ivan.musiclog.controller;
 
-import com.ivan.musiclog.entity.Artist;
+import com.ivan.musiclog.dto.ArtistResponse;
 import com.ivan.musiclog.service.ArtistService;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,7 +17,7 @@ public class ArtistController {
     }
 
     @GetMapping
-    public List<Artist> getAllArtists() {
+    public List<ArtistResponse> getAllArtists() {
         return artistService.getAllArtists();
     }
 }

@@ -1,17 +1,14 @@
 package com.ivan.musiclog.dto;
 
 import lombok.AllArgsConstructor;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class RegisterResponse {
-
+public class UserResponse {
     private Long id;
     private String username;
-
+    private String email;
 }

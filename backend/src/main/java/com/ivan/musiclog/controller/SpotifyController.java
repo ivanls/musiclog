@@ -17,11 +17,6 @@ public class SpotifyController {
         this.spotifyService = spotifyService;
     }
 
-    @GetMapping("/token")
-    public String getToken() {
-        return spotifyService.getAccessToken();
-    }
-
     @GetMapping("/search")
     public SpotifySearchResponse search(@RequestParam String q) {
         return spotifyService.search(q);

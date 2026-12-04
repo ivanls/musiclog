@@ -1,13 +1,13 @@
 package com.ivan.musiclog;
 
+import com.ivan.musiclog.dto.AuthResponse;
 import com.ivan.musiclog.dto.LoginRequest;
-import com.ivan.musiclog.dto.LoginResponse;
 import com.ivan.musiclog.dto.RegisterRequest;
-import com.ivan.musiclog.dto.RegisterResponse;
 import com.ivan.musiclog.entity.User;
 import com.ivan.musiclog.repository.UserRepository;
 import com.ivan.musiclog.service.AuthService;
 import com.ivan.musiclog.service.JwtService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -18,6 +18,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -45,6 +46,11 @@ public class AuthServiceTest {
     @InjectMocks
     private AuthService authService;
 
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
+
     private UserDetails userDetails(String username) {
         return org.springframework.security.core.userdetails.User
                 .withUsername(username)
@@ -54,7 +60,7 @@ public class AuthServiceTest {
     }
 
     @Test
-    void registerShouldCreateUserWhenDataIsValid() {
+    void registerShouldCreateUserAndReturnTokenWhenDataIsValid() {
 
         RegisterRequest request = new RegisterRequest("ivan", "ivan123@gmail.com", "admin123");
 
@@ -69,12 +75,16 @@ public class AuthServiceTest {
         savedUserMock.setPassword("encodedPassword123");
 
         when(userRepository.save(any(User.class))).thenReturn(savedUserMock);
+        when(jwtService.generateToken(any(UserDetails.class))).thenReturn("jwt-token");
 
-        RegisterResponse response = authService.register(request);
+        AuthResponse response = authService.register(request);
 
         assertNotNull(response);
-        assertEquals(1L, response.getId());
-        assertEquals("ivan", response.getUsername());
+        assertEquals("jwt-token", response.getToken());
+        assertNotNull(response.getUser());
+        assertEquals(1L, response.getUser().getId());
+        assertEquals("ivan", response.getUser().getUsername());
+        assertEquals("ivan123@gmail.com", response.getUser().getEmail());
 
         ArgumentCaptor<User> userArgumentCaptor = ArgumentCaptor.forClass(User.class);
         verify(userRepository).save(userArgumentCaptor.capture());
@@ -86,6 +96,7 @@ public class AuthServiceTest {
         assertNotEquals("admin123", savedUser.getPassword());
 
         verify(passwordEncoder).encode("admin123");
+        verify(jwtService).generateToken(any(UserDetails.class));
     }
 
     @Test
@@ -127,7 +138,7 @@ public class AuthServiceTest {
     }
 
     @Test
-    void loginShouldReturnTokenWhenAuthenticationSucceeds() {
+    void loginShouldReturnTokenAndUserWhenAuthenticationSucceeds() {
 
         UserDetails userDetails = userDetails("ivan");
         Authentication authentication =
@@ -135,14 +146,24 @@ public class AuthServiceTest {
                         userDetails, null, userDetails.getAuthorities()
                 );
 
+        User user = new User();
+        user.setId(1L);
+        user.setUsername("ivan");
+        user.setEmail("ivan123@gmail.com");
+
         when(authenticationManager.authenticate(any(Authentication.class)))
                 .thenReturn(authentication);
         when(jwtService.generateToken(userDetails)).thenReturn("jwt-token");
+        when(userRepository.findByUsername("ivan")).thenReturn(Optional.of(user));
 
-        LoginResponse response = authService.login(new LoginRequest("ivan", "admin123"));
+        AuthResponse response = authService.login(new LoginRequest("ivan", "admin123"));
 
         assertNotNull(response);
         assertEquals("jwt-token", response.getToken());
+        assertNotNull(response.getUser());
+        assertEquals(1L, response.getUser().getId());
+        assertEquals("ivan", response.getUser().getUsername());
+        assertEquals("ivan123@gmail.com", response.getUser().getEmail());
 
         ArgumentCaptor<Authentication> authenticationCaptor =
                 ArgumentCaptor.forClass(Authentication.class);

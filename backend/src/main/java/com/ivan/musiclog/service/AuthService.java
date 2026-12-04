@@ -1,19 +1,21 @@
 package com.ivan.musiclog.service;
 
+import com.ivan.musiclog.dto.AuthResponse;
 import com.ivan.musiclog.dto.LoginRequest;
-import com.ivan.musiclog.dto.LoginResponse;
 import com.ivan.musiclog.dto.RegisterRequest;
-import com.ivan.musiclog.dto.RegisterResponse;
-//import com.ivan.musiclog.entity.Role;
+import com.ivan.musiclog.dto.UserResponse;
 import com.ivan.musiclog.entity.User;
 import com.ivan.musiclog.repository.UserRepository;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -30,7 +32,7 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    public RegisterResponse register(RegisterRequest request) {
+    public AuthResponse register(RegisterRequest request) {
         Optional<User> existingUser = userRepository.findByUsername(request.getUsername());
         if (existingUser.isPresent()){
             throw new IllegalArgumentException("Username already exists");
@@ -47,13 +49,17 @@ public class AuthService {
 
         User savedUser = userRepository.save(user);
 
-        return new RegisterResponse(
-                savedUser.getId(),
-                savedUser.getUsername()
-        );
+        UserDetails userDetails = org.springframework.security.core.userdetails.User
+                .withUsername(savedUser.getUsername())
+                .password(savedUser.getPassword())
+                .authorities(List.of())
+                .build();
+        String token = jwtService.generateToken(userDetails);
+
+        return new AuthResponse(token, toUserResponse(savedUser));
     }
 
-    public LoginResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request) {
 
         Authentication authentication =
                 authenticationManager.authenticate(
@@ -68,8 +74,20 @@ public class AuthService {
 
         String token = jwtService.generateToken(userDetails);
 
-        return new LoginResponse(token, userDetails.getUsername());
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        return new AuthResponse(token, toUserResponse(user));
     }
 
+    public UserResponse getCurrentUser() {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        return toUserResponse(user);
+    }
 
+    private UserResponse toUserResponse(User user) {
+        return new UserResponse(user.getId(), user.getUsername(), user.getEmail());
+    }
 }

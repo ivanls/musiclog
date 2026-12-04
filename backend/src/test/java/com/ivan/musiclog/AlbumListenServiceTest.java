@@ -7,6 +7,7 @@ import com.ivan.musiclog.entity.Artist;
 import com.ivan.musiclog.entity.User;
 import com.ivan.musiclog.exception.AlbumListenNotFoundException;
 import com.ivan.musiclog.repository.AlbumListenRepository;
+import com.ivan.musiclog.repository.AlbumReviewRepository;
 import com.ivan.musiclog.repository.UserRepository;
 import com.ivan.musiclog.service.AlbumListenService;
 import com.ivan.musiclog.service.AlbumService;
@@ -36,6 +37,9 @@ public class AlbumListenServiceTest {
 
     @Mock
     private AlbumListenRepository albumListenRepository;
+
+    @Mock
+    private AlbumReviewRepository albumReviewRepository;
 
     @Mock
     private UserRepository userRepository;
@@ -191,6 +195,9 @@ public class AlbumListenServiceTest {
         when(albumListenRepository
                 .findByUser_IdAndAlbum_SpotifyAlbumId(1L, "123"))
                 .thenReturn(Optional.of(albumListen));
+
+        when(albumReviewRepository.existsByAlbumListen_Id(any()))
+                .thenReturn(false);
 
         // Configuramos el guardado
         when(albumListenRepository.save(any(AlbumListen.class)))

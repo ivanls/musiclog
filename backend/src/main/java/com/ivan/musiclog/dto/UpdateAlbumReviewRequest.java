@@ -7,20 +7,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
-
 @Getter
 @Setter
 @NoArgsConstructor
 public class UpdateAlbumReviewRequest {
-
-    private Boolean listened;
 
     @Min(0)
     @Max(10)
     private Integer rating;
 
     private String reviewText;
-
-    private LocalDateTime listenedAt;
 }
