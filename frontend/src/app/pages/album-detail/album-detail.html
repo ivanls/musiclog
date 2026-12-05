@@ -1,0 +1,63 @@
+@if (loading()) {
+  <p>Cargando álbum...</p>
+}
+
+@if (error()) {
+  <p style="color: red">{{ error() }}</p>
+}
+
+@if (album(); as data) {
+  <article>
+    @if (data.imageUrl) {
+      <img [src]="data.imageUrl" [alt]="data.name" width="240" />
+    }
+    <h1>{{ data.name }}</h1>
+    <p>{{ data.artistName }}</p>
+
+    @if (data.spotifyUrl) {
+      <a [href]="data.spotifyUrl" target="_blank" rel="noopener">Abrir en Spotify</a>
+    }
+
+    @if (auth.isLoggedIn()) {
+      @if (state(); as s) {
+        <p>Escuchado: {{ s.listened ? 'Sí' : 'No' }}</p>
+        @if (s.listened) {
+          <button (click)="unlisten()">Quitar de escuchados</button>
+        } @else {
+          <button (click)="markAsListened()">Marcar como escuchado</button>
+        }
+        @if (s.review; as review) {
+          <p>Tu nota: {{ review.rating }}/10</p>
+
+          @if (review.reviewText) {
+            <p>{{ review.reviewText }}</p>
+          }
+
+          <button (click)="deleteReview(review.id)">Eliminar review</button>
+        } @else {
+          <p>Todavía no has reseñado este álbum.</p>
+          <form (submit)="submitReview(); $event.preventDefault()">
+            <label>
+              Nota (0-10)
+              <select [formControl]="rating">
+                <option [ngValue]="null" disabled>Elige una nota</option>
+                @for (n of ratings; track n) {
+                  <option [ngValue]="n">{{ n }}</option>
+                }
+              </select>
+            </label>
+
+            <label>
+              Review (opcional)
+              <textarea [formControl]="reviewText"></textarea>
+            </label>
+
+            <button type="submit" [disabled]="rating.invalid">Publicar review</button>
+          </form>
+        }
+      }
+    } @else {
+      <p>Inicia sesión para puntuar un álbum</p>
+    }
+  </article>
+}

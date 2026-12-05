@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
-import { LoginRequest, LoginResponse } from '../models/auth.models';
+import { LoginRequest, AuthResponse, RegisterRequest } from '../models/auth.models';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
@@ -13,14 +13,15 @@ export class Auth {
   readonly username = signal(localStorage.getItem('username') ?? '');
 
   login(request: LoginRequest) {
-    return this.http.post<LoginResponse>('/auth/login', request).pipe(
-      tap(response => {
-        localStorage.setItem('token', response.token);
-        localStorage.setItem('username', response.username);
-        this.isLoggedIn.set(true);
-        this.username.set(response.username);
-      })
-    );
+    return this.http
+      .post<AuthResponse>('/auth/login', request)
+      .pipe(tap((response) => this.handleAuth(response)));
+  }
+
+  register(request: RegisterRequest) {
+    return this.http
+      .post<AuthResponse>('/auth/register', request)
+      .pipe(tap((response) => this.handleAuth(response)));
   }
 
   logout(): void {
@@ -29,5 +30,12 @@ export class Auth {
     this.isLoggedIn.set(false);
     this.username.set('');
     this.router.navigateByUrl('/login');
+  }
+
+  private handleAuth(response: AuthResponse) {
+    localStorage.setItem('token', response.token);
+    localStorage.setItem('username', response.user.username);
+    this.isLoggedIn.set(true);
+    this.username.set(response.user.username);
   }
 }

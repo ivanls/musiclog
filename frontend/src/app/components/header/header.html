@@ -2,11 +2,13 @@
   <a routerLink="/">MusicLog</a>
 
   <nav>
-    <a routerLink="/login">Login</a>
-
     @if (auth.isLoggedIn()) {
+      <a routerLink="/me">Mis reviews</a>
       <span>Hola, {{ auth.username() }}</span>
       <button (click)="logout()">Salir</button>
+    } @else {
+      <a routerLink="/login">Login</a>
+      <a routerLink="/register">Register</a>
     }
   </nav>
 </header>

@@ -1,1 +1,46 @@
-<p>home works!</p>
+<h1>Buscar en Spotify</h1>
+
+<input [formControl]="query" placeholder="Artista, álbum o canción..." />
+
+@if (loading()) {
+  <p>Buscando...</p>
+}
+
+@if (error()) {
+  <p style="color: red">{{ error() }}</p>
+}
+
+@if (results(); as data) {
+  @if (data.albums.length === 0 && data.artists.length === 0) {
+    <p>No hay resultados.</p>
+  } @else {
+    @if (data.albums.length > 0) {
+      <h2>Álbumes</h2>
+      <div class="albums">
+        @for (album of data.albums; track album.id) {
+          <a class="album" [routerLink]="['/album', album.id]">
+            @if (album.imageUrl) {
+              <img [src]="album.imageUrl" [alt]="album.name" width="120" />
+            }
+            <h3>{{ album.name }}</h3>
+            <p>{{ album.artistName }}</p>
+          </a>
+        }
+      </div>
+    }
+
+    @if (data.artists.length > 0) {
+      <h2>Artistas</h2>
+      <div class="artists">
+        @for (artist of data.artists; track artist.id) {
+          <article class="artist">
+            @if (artist.imageUrl) {
+              <img [src]="artist.imageUrl" [alt]="artist.name" width="80" />
+            }
+            <h3>{{ artist.name }}</h3>
+          </article>
+        }
+      </div>
+    }
+  }
+}

@@ -1,14 +1,26 @@
 export interface LoginRequest {
-    identifier: string;
-    password: string;
+  identifier: string;
+  password: string;
 }
 
-export interface LoginResponse {
-    token: string;
-    username: string;
+export interface RegisterRequest {
+  username: string;
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+}
+
+export interface User {
+  id: number;
+  username: string;
+  email: string;
 }
 
 export interface ApiError {
-    status: number;
-    message: string;
+  status: number;
+  message: string;
 }

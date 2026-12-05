@@ -8,5 +8,4 @@ import { Header } from './components/header/header';
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {
-}
+export class App {}

@@ -20,14 +20,14 @@ export class Login {
   submit() {
     this.error.set('');
 
-    this.auth.login({
-      identifier: this.identifier,
-      password: this.password,
-    }).subscribe({
-      next: () => this.router.navigateByUrl('/'),
-      error: err => this.error.set(
-        err.error?.message ?? 'No se pudo iniciar sesión'
-      ),
-    });
+    this.auth
+      .login({
+        identifier: this.identifier,
+        password: this.password,
+      })
+      .subscribe({
+        next: () => this.router.navigateByUrl('/'),
+        error: (err) => this.error.set(err.error?.message ?? 'No se pudo iniciar sesión'),
+      });
   }
 }

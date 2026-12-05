@@ -1,0 +1,24 @@
+<h1>Crear cuenta</h1>
+
+<form (ngSubmit)="submit()">
+  <label>
+    Usuario
+    <input name="username" [(ngModel)]="username" required />
+  </label>
+
+  <label>
+    Email
+    <input name="email" type="email" [(ngModel)]="email" required />
+  </label>
+
+  <label>
+    Contraseña
+    <input name="password" type="password" [(ngModel)]="password" required minlength="8" />
+  </label>
+
+  <button type="submit">Crear cuenta</button>
+</form>
+
+@if (error()) {
+  <p style="color: red">{{ error() }}</p>
+}
