@@ -4,7 +4,12 @@ import { SpotifyService } from '../../core/spotify';
 import { SpotifyAlbum } from '../../models/spotify.models';
 import { Auth } from '../../core/auth';
 import { AlbumService } from '../../core/albums';
-import { AlbumUserState, CreateAlbumReviewRequest } from '../../models/album.models';
+import {
+  AlbumReview,
+  AlbumUserState,
+  CreateAlbumReviewRequest,
+  UpdateAlbumReviewRequest,
+} from '../../models/album.models';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ReviewService } from '../../core/reviews';
 
@@ -26,6 +31,7 @@ export class AlbumDetail implements OnInit {
   loading = signal(false);
   error = signal('');
   state = signal<AlbumUserState | null>(null);
+  editing = signal<number | null>(null);
   ratings = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   rating = new FormControl<number | null>(null, {
@@ -94,19 +100,47 @@ export class AlbumDetail implements OnInit {
       this.rating.markAsTouched();
       return;
     }
+
+    const reviewText = this.reviewText.value.trim() || null;
+    const editingId = this.editing();
+
+    if (editingId !== null) {
+      const request: UpdateAlbumReviewRequest = { rating, reviewText };
+      this.reviewService.updateReview(editingId, request).subscribe({
+        next: () => this.finishReview(),
+        error: (err) => this.error.set(err.error?.message ?? 'No se pudo actualizar la review'),
+      });
+      return;
+    }
+
     const request: CreateAlbumReviewRequest = {
       spotifyAlbumId: this.albumId,
       rating,
-      reviewText: this.reviewText.value.trim() || null,
+      reviewText,
     };
 
     this.reviewService.create(request).subscribe({
-      next: () => {
-        this.rating.reset(null);
-        this.reviewText.reset('');
-        this.loadState();
-      },
+      next: () => this.finishReview(),
       error: (err) => this.error.set(err.error?.message ?? 'No se pudo publicar la review'),
     });
+  }
+
+  private finishReview() {
+    this.editing.set(null);
+    this.rating.reset(null);
+    this.reviewText.reset('');
+    this.loadState();
+  }
+
+  startEdit(review: AlbumReview) {
+    this.editing.set(review.id);
+    this.rating.setValue(review.rating);
+    this.reviewText.setValue(review.reviewText ?? '');
+  }
+
+  cancelEdit() {
+    this.editing.set(null);
+    this.rating.reset(null);
+    this.reviewText.reset('');
   }
 }

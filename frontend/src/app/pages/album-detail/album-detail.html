@@ -21,21 +21,29 @@
     @if (auth.isLoggedIn()) {
       @if (state(); as s) {
         <p>Escuchado: {{ s.listened ? 'Sí' : 'No' }}</p>
+
         @if (s.listened) {
           <button (click)="unlisten()">Quitar de escuchados</button>
         } @else {
           <button (click)="markAsListened()">Marcar como escuchado</button>
         }
+
         @if (s.review; as review) {
-          <p>Tu nota: {{ review.rating }}/10</p>
+          @if (editing() !== review.id) {
+            <p>Tu nota: {{ review.rating }}/10</p>
 
-          @if (review.reviewText) {
-            <p>{{ review.reviewText }}</p>
+            @if (review.reviewText) {
+              <p>{{ review.reviewText }}</p>
+            }
+
+            <button (click)="startEdit(review)">Editar review</button>
+            <button (click)="deleteReview(review.id)">Eliminar review</button>
           }
-
-          <button (click)="deleteReview(review.id)">Eliminar review</button>
         } @else {
           <p>Todavía no has reseñado este álbum.</p>
+        }
+
+        @if (!s.review || editing() !== null) {
           <form (submit)="submitReview(); $event.preventDefault()">
             <label>
               Nota (0-10)
@@ -52,7 +60,13 @@
               <textarea [formControl]="reviewText"></textarea>
             </label>
 
-            <button type="submit" [disabled]="rating.invalid">Publicar review</button>
+            <button type="submit" [disabled]="rating.invalid">
+              {{ editing() !== null ? 'Guardar cambios' : 'Publicar review' }}
+            </button>
+
+            @if (editing() !== null) {
+              <button type="button" (click)="cancelEdit()">Cancelar</button>
+            }
           </form>
         }
       }

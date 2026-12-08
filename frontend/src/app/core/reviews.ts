@@ -1,6 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { AlbumReview, CreateAlbumReviewRequest } from '../models/album.models';
+import {
+  AlbumReview,
+  CreateAlbumReviewRequest,
+  UpdateAlbumReviewRequest,
+} from '../models/album.models';
 
 @Injectable({ providedIn: 'root' })
 export class ReviewService {
@@ -12,5 +16,9 @@ export class ReviewService {
 
   deleteReview(reviewId: number) {
     return this.http.delete<void>(`/api/reviews/${reviewId}`);
+  }
+
+  updateReview(reviewId: number, request: UpdateAlbumReviewRequest) {
+    return this.http.patch<AlbumReview>(`/api/reviews/${reviewId}`, request);
   }
 }
