@@ -94,6 +94,7 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/auth/register",
                                 "/auth/login",
+                                "/error",
                                 "/api/spotify/**"
                         ).permitAll()
 

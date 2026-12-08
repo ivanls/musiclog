@@ -51,9 +51,7 @@ public class AlbumReviewController {
     @GetMapping("/me")
     public Page<AlbumReviewResponse> getMyReviews(@RequestParam(required = false) String albumId,
                                                   @RequestParam(required = false) String artistId,
-                                                  @PageableDefault(size = 20,
-                                                          sort = "listenedAt",
-                                                          direction = Sort.Direction.DESC) Pageable pageable) {
+                                                  @PageableDefault(size = 20) Pageable pageable) {
         return albumReviewService.getMyReviews(albumId, artistId, pageable);
     }
 
