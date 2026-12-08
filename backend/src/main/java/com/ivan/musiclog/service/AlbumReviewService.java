@@ -223,7 +223,10 @@ public class AlbumReviewService {
                 review.getReviewText(),
                 review.getCreatedAt(),
                 review.getUpdatedAt(),
-                listen.getListenedAt()
+                listen.getListenedAt(),
+                album.getName(),
+                album.getArtist().getName(),
+                album.getImageUrl()
         );
     }
 }

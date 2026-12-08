@@ -3,10 +3,7 @@ package com.ivan.musiclog;
 
 import com.ivan.musiclog.dto.AlbumReviewResponse;
 import com.ivan.musiclog.dto.UpdateAlbumReviewRequest;
-import com.ivan.musiclog.entity.Album;
-import com.ivan.musiclog.entity.AlbumListen;
-import com.ivan.musiclog.entity.AlbumReview;
-import com.ivan.musiclog.entity.User;
+import com.ivan.musiclog.entity.*;
 import com.ivan.musiclog.exception.AccessDeniedException;
 import com.ivan.musiclog.exception.AlbumReviewNotFoundException;
 import com.ivan.musiclog.repository.AlbumListenRepository;
@@ -66,8 +63,13 @@ public class AlbumReviewServiceTest {
     private AlbumReview createReview(User user, Long reviewId,
                                      Integer rating, String reviewText) {
 
+        Artist artist = new Artist();
+        artist.setName("Test");
+
         Album album = new Album();
         album.setSpotifyAlbumId("ABC");
+        album.setName("Album test");
+        album.setArtist(artist);
 
         AlbumListen listen = new AlbumListen();
         listen.setUser(user);
