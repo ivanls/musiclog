@@ -5,6 +5,7 @@ import {
   CreateAlbumReviewRequest,
   UpdateAlbumReviewRequest,
 } from '../models/album.models';
+import { Page } from '../models/page.models';
 
 @Injectable({ providedIn: 'root' })
 export class ReviewService {
@@ -20,5 +21,11 @@ export class ReviewService {
 
   updateReview(reviewId: number, request: UpdateAlbumReviewRequest) {
     return this.http.patch<AlbumReview>(`/api/reviews/${reviewId}`, request);
+  }
+
+  getMine(page = 0, size = 20) {
+    return this.http.get<Page<AlbumReview>>('/api/reviews/me', {
+      params: { page, size },
+    });
   }
 }

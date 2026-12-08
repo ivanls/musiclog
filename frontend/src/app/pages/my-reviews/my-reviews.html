@@ -1,2 +1,52 @@
-<h1>My reviews</h1>
-<p>Private screen. Only visible if page contains token.</p>
+<h1>Mis reviews</h1>
+
+@if (loading()) {
+  <p>Cargando</p>
+}
+
+@if (error()) {
+  <p style="color: red">{{ error() }}</p>
+}
+
+@if (!loading() && reviews().length === 0) {
+  <p>Todavía no has escrito ninguna review</p>
+}
+
+@if (reviews().length > 0) {
+  <p>{{ totalElements() }} reviews en total</p>
+
+  <div class="reviews">
+    @for (review of reviews(); track review.id) {
+      <article class="review">
+        @if (review.imageUrl) {
+          <img [src]="review.imageUrl" [alt]="review.albumName" width="80" />
+        }
+
+        <h2>
+          <a routerLink="['/album', review.spotifyAlbumId]">
+            {{ review.albumName }}
+          </a>
+        </h2>
+
+        <p>{{ review.artistName }}</p>
+        <p>Nota: {{ review.rating }}/10</p>
+
+        @if (review.reviewText) {
+          <p>{{ review.reviewText }}</p>
+        }
+
+        @if (review.listenedAt) {
+          <p>Escuchado: {{ review.listenedAt | date: 'dd/MM/yyyy' }}</p>
+        }
+      </article>
+    }
+  </div>
+
+  <div class="pagination">
+    <button (click)="previousPage()" [disabled]="page() === 0">Anterior</button>
+
+    <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
+
+    <button (click)="nextPage()" [disabled]="page() + 1 >= totalPages()">Siguiente</button>
+  </div>
+}

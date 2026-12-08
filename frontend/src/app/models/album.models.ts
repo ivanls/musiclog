@@ -18,6 +18,9 @@ export interface AlbumReview {
   createdAt: string | null;
   updatedAt: string | null;
   listenedAt: string | null;
+  albumName: string;
+  artistName: string;
+  imageUrl: string | null;
 }
 
 export interface AlbumUserState {
