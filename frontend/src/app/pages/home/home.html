@@ -33,12 +33,12 @@
       <h2>Artistas</h2>
       <div class="artists">
         @for (artist of data.artists; track artist.id) {
-          <article class="artist">
+          <a class="artist" [routerLink]="['/artist', artist.id]">
             @if (artist.imageUrl) {
               <img [src]="artist.imageUrl" [alt]="artist.name" width="80" />
             }
             <h3>{{ artist.name }}</h3>
-          </article>
+          </a>
         }
       </div>
     }

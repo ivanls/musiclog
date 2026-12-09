@@ -5,6 +5,7 @@ import { MyReviews } from './pages/my-reviews/my-reviews';
 import { authGuard } from './core/auth-guard';
 import { Register } from './pages/register/register';
 import { AlbumDetail } from './pages/album-detail/album-detail';
+import { ArtistDetail } from './pages/artist-detail/artist-detail';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -12,4 +13,5 @@ export const routes: Routes = [
   { path: 'me', component: MyReviews, canActivate: [authGuard] },
   { path: 'register', component: Register },
   { path: 'album/:id', component: AlbumDetail },
+  { path: 'artist/:id', component: ArtistDetail },
 ];

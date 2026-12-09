@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SpotifyService } from '../../core/spotify';
 import { SpotifyAlbum } from '../../models/spotify.models';
 import { Auth } from '../../core/auth';
@@ -14,7 +14,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ReviewService } from '../../core/reviews';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   selector: 'app-album-detail',
   styleUrl: './album-detail.css',
   templateUrl: './album-detail.html',

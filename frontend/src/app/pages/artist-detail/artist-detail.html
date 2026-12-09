@@ -1,0 +1,37 @@
+@if (loading()) {
+  <p>Cargando artista...</p>
+}
+
+@if (error()) {
+  <p style="color: red">{{ error() }}</p>
+}
+
+@if (artist(); as a) {
+  <article>
+    @if (a.imageUrl) {
+      <img [src]="a.imageUrl" [alt]="a.name" width="200" />
+    }
+    <h1>{{ a.name }}</h1>
+
+    @if (a.spotifyUrl) {
+      <a [href]="a.spotifyUrl" target="_blank" rel="noopener">Abrir en Spotify</a>
+    }
+  </article>
+
+  <h2>Álbumes</h2>
+
+  @if (albums().length === 0) {
+    <p>No hay álbumes.</p>
+  } @else {
+    <div class="albums">
+      @for (album of albums(); track album.id) {
+        <a class="album" [routerLink]="['/album', album.id]">
+          @if (album.imageUrl) {
+            <img [src]="album.imageUrl" [alt]="album.name" width="120" />
+          }
+          <h3>{{ album.name }}</h3>
+        </a>
+      }
+    </div>
+  }
+}

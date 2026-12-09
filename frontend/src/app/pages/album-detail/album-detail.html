@@ -12,7 +12,9 @@
       <img [src]="data.imageUrl" [alt]="data.name" width="240" />
     }
     <h1>{{ data.name }}</h1>
-    <p>{{ data.artistName }}</p>
+    <a [routerLink]="['/artist', data.artistId]">
+      {{ data.artistName }}
+    </a>
 
     @if (data.spotifyUrl) {
       <a [href]="data.spotifyUrl" target="_blank" rel="noopener">Abrir en Spotify</a>
