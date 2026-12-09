@@ -7,6 +7,8 @@ import com.ivan.musiclog.dto.SpotifyTrackResponse;
 import com.ivan.musiclog.service.SpotifyService;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/spotify")
 public class SpotifyController {
@@ -30,5 +32,10 @@ public class SpotifyController {
 
     @GetMapping("/tracks/{id}")
     public SpotifyTrackResponse getTrackById(@PathVariable String id) { return spotifyService.getTrackById(id); }
+
+    @GetMapping("/artists/{id}/albums")
+    public List<SpotifyAlbumResponse> getArtistAlbums(@PathVariable String id) {
+        return spotifyService.getAlbumsByArtist(id);
+    }
 
 }

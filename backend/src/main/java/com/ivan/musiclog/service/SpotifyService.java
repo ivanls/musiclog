@@ -161,6 +161,50 @@ public class SpotifyService {
         }
     }
 
+    public List<SpotifyAlbumResponse> getAlbumsByArtist(String artistId) {
+        String token = getAccessToken();
+        List<SpotifyAlbumResponse> albums = new ArrayList<>();
+
+        int offset = 0;
+
+        while (true) {
+            final int currentOffset = offset;
+
+            String response = spotifyWebClient
+                    .get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/v1/artists/{id}/albums")
+                            .queryParam("include_groups", "album")
+                            .queryParam("market", "ES")
+                            .queryParam("limit", 10)
+                            .queryParam("offset", currentOffset)
+                            .build(artistId))
+                    .headers(headers -> headers.setBearerAuth(token))
+                    .retrieve()
+                    .onStatus(
+                            status -> status.value() == 404,
+                            clientResponse -> Mono.error(
+                                    new SpotifyNotFoundException("Artista no encontrado en Spotify")
+                            )
+                    )
+                    .bodyToMono(String.class)
+                    .block();
+
+            JsonNode json = parseJson(response);
+            JsonNode items = json.path("items");
+
+            albums.addAll(mapAlbumItems(items));
+
+            if (!json.hasNonNull("next") || items.size() == 0) {
+                break;
+            }
+
+            offset += items.size();
+        }
+
+        return albums;
+    }
+
     // Get Album by ID
     public SpotifyAlbumResponse getAlbumById(String id) {
 
@@ -299,10 +343,11 @@ public class SpotifyService {
     }
 
     private List<SpotifyAlbumResponse> mapAlbums(JsonNode json) {
-        List<SpotifyAlbumResponse> albumResponses = new ArrayList<>();
+        return mapAlbumItems(json.path("albums").path("items"));
+    }
 
-        JsonNode albumsNode = json.path("albums");
-        JsonNode items = albumsNode.path("items");
+    private List<SpotifyAlbumResponse> mapAlbumItems(JsonNode items) {
+        List<SpotifyAlbumResponse> albumResponses = new ArrayList<>();
 
         if (items == null || !items.isArray() || items.isEmpty()) {
             return albumResponses;
