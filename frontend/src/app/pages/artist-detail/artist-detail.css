@@ -1,0 +1,64 @@
+article {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+article img {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  border: 2px solid var(--border);
+}
+
+article h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.8rem;
+}
+
+article a {
+  color: var(--text-muted);
+}
+
+article a:hover {
+  color: var(--accent);
+}
+
+.albums {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--space);
+}
+
+.album {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.album:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.album img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 2px);
+}
+
+.album h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}

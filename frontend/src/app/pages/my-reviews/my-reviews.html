@@ -23,7 +23,7 @@
         }
 
         <h2>
-          <a routerLink="['/album', review.spotifyAlbumId]">
+          <a [routerLink]="['/album', review.spotifyAlbumId]">
             {{ review.albumName }}
           </a>
         </h2>

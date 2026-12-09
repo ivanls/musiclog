@@ -2,12 +2,25 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem;
-  border-bottom: 1px solid #ddd;
+  padding: 1rem var(--space);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+header > a {
+  font-weight: 700;
+  color: var(--primary);
 }
 
 nav {
   display: flex;
   gap: 1rem;
   align-items: center;
+}
+
+nav a:hover {
+  color: var(--accent);
 }
