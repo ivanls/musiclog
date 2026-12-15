@@ -5,22 +5,35 @@ header {
   padding: 1rem var(--space);
   border-bottom: 1px solid var(--border);
   background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
   z-index: 10;
 }
 
 header > a {
+  font-size: 1.15rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--primary);
 }
 
 nav {
   display: flex;
-  gap: 1rem;
+  gap: 1.25rem;
   align-items: center;
+}
+
+nav a {
+  color: var(--text-muted);
+  transition: color 0.15s;
 }
 
 nav a:hover {
   color: var(--accent);
+}
+
+nav span {
+  color: var(--text-muted);
 }
