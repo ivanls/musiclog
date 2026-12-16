@@ -3,7 +3,7 @@
 }
 
 @if (error()) {
-  <p style="color: red">{{ error() }}</p>
+  <p class="error">{{ error() }}</p>
 }
 
 @if (album(); as data) {
@@ -30,47 +30,59 @@
           <button (click)="markAsListened()">Marcar como escuchado</button>
         }
 
-        @if (s.review; as review) {
-          @if (editing() !== review.id) {
-            <p>Tu nota: {{ review.rating }}/10</p>
+        <h2>Tus reseñas</h2>
 
-            @if (review.reviewText) {
-              <p>{{ review.reviewText }}</p>
-            }
-
-            <button (click)="startEdit(review)">Editar review</button>
-            <button (click)="deleteReview(review.id)">Eliminar review</button>
-          }
-        } @else {
+        @if (s.reviews.length === 0) {
           <p>Todavía no has reseñado este álbum.</p>
-        }
+        } @else {
+          <div class="reviews">
+            @for (review of s.reviews; track review.id) {
+              @if (editing() !== review.id) {
+                <div class="review">
+                  <p>Tu nota: {{ review.rating }}/10</p>
 
-        @if (!s.review || editing() !== null) {
-          <form (submit)="submitReview(); $event.preventDefault()">
-            <label>
-              Nota (0-10)
-              <select [formControl]="rating">
-                <option [ngValue]="null" disabled>Elige una nota</option>
-                @for (n of ratings; track n) {
-                  <option [ngValue]="n">{{ n }}</option>
-                }
-              </select>
-            </label>
+                  @if (review.reviewText) {
+                    <p>{{ review.reviewText }}</p>
+                  }
 
-            <label>
-              Review (opcional)
-              <textarea [formControl]="reviewText"></textarea>
-            </label>
+                  @if (review.createdAt) {
+                    <p>Publicada: {{ review.createdAt | date: 'dd/MM/yyyy' }}</p>
+                  }
 
-            <button type="submit" [disabled]="rating.invalid">
-              {{ editing() !== null ? 'Guardar cambios' : 'Publicar review' }}
-            </button>
-
-            @if (editing() !== null) {
-              <button type="button" (click)="cancelEdit()">Cancelar</button>
+                  <button (click)="startEdit(review)">Editar review</button>
+                  <button (click)="deleteReview(review.id)">Eliminar review</button>
+                </div>
+              }
             }
-          </form>
+          </div>
         }
+
+        <form (submit)="submitReview(); $event.preventDefault()">
+          <h3>{{ editing() !== null ? 'Editar reseña' : 'Añadir otra reseña' }}</h3>
+
+          <label>
+            Nota (0-10)
+            <select [formControl]="rating">
+              <option [ngValue]="null" disabled>Elige una nota</option>
+              @for (n of ratings; track n) {
+                <option [ngValue]="n">{{ n }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Review (opcional)
+            <textarea [formControl]="reviewText"></textarea>
+          </label>
+
+          <button type="submit" [disabled]="rating.invalid">
+            {{ editing() !== null ? 'Guardar cambios' : 'Publicar review' }}
+          </button>
+
+          @if (editing() !== null) {
+            <button type="button" (click)="cancelEdit()">Cancelar</button>
+          }
+        </form>
       }
     } @else {
       <p>Inicia sesión para puntuar un álbum</p>

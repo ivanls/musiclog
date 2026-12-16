@@ -1,8 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ReviewService } from './reviews';
@@ -44,31 +41,30 @@ describe('ReviewService', () => {
   });
 
   it('create hace POST a /api/reviews con el body', () => {
-  const request: CreateAlbumReviewRequest = {
-    spotifyAlbumId: 'abc',
-    rating: 9,
-    reviewText: 'Buen disco',
-  };
+    const request: CreateAlbumReviewRequest = {
+      spotifyAlbumId: 'abc',
+      rating: 9,
+      reviewText: 'Buen disco',
+    };
 
-  service.create(request).subscribe();
+    service.create(request).subscribe();
 
-  const req = http.expectOne('/api/reviews');
+    const req = http.expectOne('/api/reviews');
 
-  expect(req.request.method).toBe('POST');
-  expect(req.request.body).toEqual(request);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(request);
 
-  req.flush({ id: 1, rating: 9 });
-});
+    req.flush({ id: 1, rating: 9 });
+  });
 
-it('deleteReview hace DELETE a /api/reviews/:id', () => {
-  service.deleteReview(5).subscribe();
+  it('deleteReview hace DELETE a /api/reviews/:id', () => {
+    service.deleteReview(5).subscribe();
 
-  const req = http.expectOne('/api/reviews/5');
+    const req = http.expectOne('/api/reviews/5');
 
-  expect(req.request.method).toBe('DELETE');
-  expect(req.request.body).toBeNull();
+    expect(req.request.method).toBe('DELETE');
+    expect(req.request.body).toBeNull();
 
-  req.flush(null);
-});
-
+    req.flush(null);
+  });
 });

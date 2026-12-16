@@ -5,7 +5,7 @@
 }
 
 @if (error()) {
-  <p style="color: red">{{ error() }}</p>
+  <p class="error">{{ error() }}</p>
 }
 
 @if (!loading() && reviews().length === 0) {
@@ -35,8 +35,11 @@
           <p>{{ review.reviewText }}</p>
         }
 
-        @if (review.listenedAt) {
-          <p>Escuchado: {{ review.listenedAt | date: 'dd/MM/yyyy' }}</p>
+        @if (review.createdAt) {
+          <p>Publicada: {{ review.createdAt | date: 'dd/MM/yyyy' }}</p>
+          @if (review.updatedAt && review.updatedAt !== review.createdAt) {
+            (editada)
+          }
         }
       </article>
     }

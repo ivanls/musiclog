@@ -27,7 +27,7 @@ export interface AlbumUserState {
   spotifyAlbumId: string;
   listened: boolean;
   listen: AlbumListen | null;
-  review: AlbumReview | null;
+  reviews: AlbumReview[];
 }
 
 export interface CreateAlbumReviewRequest {

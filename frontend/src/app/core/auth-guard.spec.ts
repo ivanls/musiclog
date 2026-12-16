@@ -30,17 +30,13 @@ describe('authGuard', () => {
   it('deja pasar si hay sesión', () => {
     loggedIn = true;
 
-    const result = TestBed.runInInjectionContext(() =>
-      authGuard({} as any, {} as any),
-    );
+    const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any));
 
     expect(result).toBe(true);
   });
 
   it('redirige a /login si no hay sesión', () => {
-    const result = TestBed.runInInjectionContext(() =>
-      authGuard({} as any, {} as any),
-    );
+    const result = TestBed.runInInjectionContext(() => authGuard({} as any, {} as any));
 
     expect(router.createUrlTree).toHaveBeenCalledWith(['/login']);
     expect(result).toBe('URL_TREE');

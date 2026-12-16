@@ -12,9 +12,10 @@ import {
 } from '../../models/album.models';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ReviewService } from '../../core/reviews';
+import { DatePipe } from '@angular/common';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe],
   selector: 'app-album-detail',
   styleUrl: './album-detail.css',
   templateUrl: './album-detail.html',
