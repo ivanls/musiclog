@@ -1,8 +1,10 @@
 package com.ivan.musiclog;
 
 import com.ivan.musiclog.dto.AlbumListenResponse;
+import com.ivan.musiclog.dto.AlbumUserStateResponse;
 import com.ivan.musiclog.entity.Album;
 import com.ivan.musiclog.entity.AlbumListen;
+import com.ivan.musiclog.entity.AlbumReview;
 import com.ivan.musiclog.entity.Artist;
 import com.ivan.musiclog.entity.User;
 import com.ivan.musiclog.exception.AlbumListenNotFoundException;
@@ -24,6 +26,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -244,6 +247,61 @@ public class AlbumListenServiceTest {
                 .save(any(AlbumListen.class));
     }
 
+    @Test
+    void getMyAlbumState_shouldReturnAllUserReviewsForAlbum() {
+        setUpSecurityContext();
 
+        User user = new User();
+        user.setId(1L);
+        user.setUsername("ivan");
+
+        when(userRepository.findByUsername("ivan"))
+                .thenReturn(Optional.of(user));
+
+        Artist artist = new Artist();
+        artist.setName("Pink Floyd");
+
+        Album album = new Album();
+        album.setSpotifyAlbumId("123");
+        album.setName("The Dark Side of the Moon");
+        album.setArtist(artist);
+
+        AlbumListen listen = new AlbumListen();
+        listen.setId(10L);
+        listen.setListened(true);
+        listen.setAlbum(album);
+        listen.setUser(user);
+
+        when(albumListenRepository
+                .findByUser_IdAndAlbum_SpotifyAlbumId(1L, "123"))
+                .thenReturn(Optional.of(listen));
+
+        AlbumReview olderReview = new AlbumReview();
+        olderReview.setId(1L);
+        olderReview.setAlbumListen(listen);
+        olderReview.setRating(6);
+        olderReview.setReviewText("Primera opinión");
+
+        AlbumReview newerReview = new AlbumReview();
+        newerReview.setId(2L);
+        newerReview.setAlbumListen(listen);
+        newerReview.setRating(9);
+        newerReview.setReviewText("Segunda opinión");
+
+        when(albumReviewRepository
+                .findByAlbumListen_User_IdAndAlbumListen_Album_SpotifyAlbumIdOrderByCreatedAtDesc(1L, "123"))
+                .thenReturn(List.of(newerReview, olderReview));
+
+        AlbumUserStateResponse response = albumListenService.getMyAlbumState("123");
+
+        assertNotNull(response);
+        assertEquals("123", response.getSpotifyAlbumId());
+        assertTrue(response.isListened());
+        assertEquals(2, response.getReviews().size());
+        assertEquals(9, response.getReviews().get(0).getRating());
+        assertEquals("Segunda opinión", response.getReviews().get(0).getReviewText());
+        assertEquals(6, response.getReviews().get(1).getRating());
+        assertEquals("Primera opinión", response.getReviews().get(1).getReviewText());
+    }
 
 }

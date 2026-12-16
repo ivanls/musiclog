@@ -146,28 +146,28 @@ public class AlbumReviewService {
                 && artistId != null && !artistId.isBlank()) {
 
             return albumReviewRepository
-                    .findByAlbumListen_User_IdAndAlbumListen_Album_Artist_SpotifyArtistIdAndAlbumListen_Album_SpotifyAlbumIdOrderByAlbumListen_ListenedAtDesc(
+                    .findByAlbumListen_User_IdAndAlbumListen_Album_Artist_SpotifyArtistIdAndAlbumListen_Album_SpotifyAlbumIdOrderByCreatedAtDesc(
                             user.getId(), artistId, albumId, pageable)
                     .map(this::toResponse);
 
         } else if (albumId != null && !albumId.isBlank()) {
 
             return albumReviewRepository
-                    .findByAlbumListen_User_IdAndAlbumListen_Album_SpotifyAlbumIdOrderByAlbumListen_ListenedAtDesc(
+                    .findByAlbumListen_User_IdAndAlbumListen_Album_SpotifyAlbumIdOrderByCreatedAtDesc(
                             user.getId(), albumId, pageable)
                     .map(this::toResponse);
 
         } else if (artistId != null && !artistId.isBlank()) {
 
             return albumReviewRepository
-                    .findByAlbumListen_User_IdAndAlbumListen_Album_Artist_SpotifyArtistIdOrderByAlbumListen_ListenedAtDesc(
+                    .findByAlbumListen_User_IdAndAlbumListen_Album_Artist_SpotifyArtistIdOrderByCreatedAtDesc(
                             user.getId(), artistId, pageable)
                     .map(this::toResponse);
 
         } else {
 
             return albumReviewRepository
-                    .findByAlbumListen_User_IdOrderByAlbumListen_ListenedAtDesc(
+                    .findByAlbumListen_User_IdOrderByCreatedAtDesc(
                             user.getId(), pageable)
                     .map(this::toResponse);
         }

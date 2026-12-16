@@ -65,7 +65,6 @@ public class SpotifyService {
     }
 
     // Searches Spotify and maps the results to application-specific DTOs.
-    // Searches Spotify and maps the results to application-specific DTOs.
     public SpotifySearchResponse search(String query) {
 
         if (query == null || query.isBlank()) {
