@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { AlbumListen, AlbumUserState } from '../models/album.models';
+import { Page } from '../models/page.models';
 
 @Injectable({ providedIn: 'root' })
 export class AlbumService {
@@ -16,5 +17,11 @@ export class AlbumService {
 
   unlisten(spotifyAlbumId: string) {
     return this.http.patch<AlbumListen>(`/api/album-listens/${spotifyAlbumId}/unlisten`, null);
+  }
+
+  getMine(page = 0, size = 20) {
+    return this.http.get<Page<AlbumListen>>('/api/album-listens/me', {
+      params: { page, size },
+    });
   }
 }

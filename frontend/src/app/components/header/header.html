@@ -4,6 +4,7 @@
   <nav>
     @if (auth.isLoggedIn()) {
       <a routerLink="/me">Mis reviews</a>
+      <a routerLink="/listens">Mis escuchados</a>
       <span>Hola, {{ auth.username() }}</span>
       <button (click)="logout()">Salir</button>
     } @else {

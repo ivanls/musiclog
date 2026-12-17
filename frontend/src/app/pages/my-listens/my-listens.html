@@ -1,0 +1,47 @@
+<h1>Mis escuchados</h1>
+
+@if (loading()) {
+  <p>Cargando</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (!loading() && listens().length === 0) {
+  <p>Todavía no has marcado ningún álbum como escuchado</p>
+}
+
+@if (listens().length > 0) {
+  <p>{{ totalElements() }} álbumes escuchados</p>
+
+  <div class="listens">
+    @for (listen of listens(); track listen.id) {
+      <article class="listen">
+        @if (listen.imageUrl) {
+          <img [src]="listen.imageUrl" [alt]="listen.albumName" width="80" />
+        }
+
+        <h2>
+          <a [routerLink]="['/album', listen.spotifyAlbumId]">
+            {{ listen.albumName }}
+          </a>
+        </h2>
+
+        <p>{{ listen.artistName }}</p>
+
+        @if (listen.listenedAt) {
+          <p>Escuchado el {{ listen.listenedAt | date: 'dd/MM/yyyy' }}</p>
+        }
+      </article>
+    }
+  </div>
+
+  <div class="pagination">
+    <button (click)="previousPage()" [disabled]="page() === 0">Anterior</button>
+
+    <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
+
+    <button (click)="nextPage()" [disabled]="page() + 1 >= totalPages()">Siguiente</button>
+  </div>
+}
