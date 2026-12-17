@@ -95,7 +95,8 @@ public class SecurityConfig {
                                 "/auth/register",
                                 "/auth/login",
                                 "/error",
-                                "/api/spotify/**"
+                                "/api/spotify/**",
+                                "/actuator/health"
                         ).permitAll()
 
                         .requestMatchers(
