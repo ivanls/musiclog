@@ -87,5 +87,44 @@
     } @else {
       <p>Inicia sesión para puntuar un álbum</p>
     }
+
+    <section class="community">
+      <h2>Reseñas de la comunidad</h2>
+
+      @if (communityReviews().length === 0) {
+        <p>Todavía no hay reseñas de la comunidad.</p>
+      } @else {
+        @if (averageRating() !== null) {
+          <p class="community-summary">
+            Media: {{ averageRating()!.toFixed(1) }}/10 · {{ latestReviewsByUser().length }}
+            {{ latestReviewsByUser().length === 1 ? 'persona' : 'personas' }}
+          </p>
+        }
+
+        <div class="community-reviews">
+          @for (review of communityReviews(); track review.id) {
+            <div class="community-review">
+              <p class="community-review-header">
+                <strong>{{ review.username }}</strong>
+                @if (review.username === auth.username()) {
+                  <span>(tú)</span>
+                }
+                <span>· {{ review.rating }}/10</span>
+              </p>
+
+              @if (review.reviewText) {
+                <p>{{ review.reviewText }}</p>
+              }
+
+              @if (review.createdAt) {
+                <p class="community-review-date">
+                  {{ review.createdAt | date: 'dd/MM/yyyy' }}
+                </p>
+              }
+            </div>
+          }
+        </div>
+      }
+    </section>
   </article>
 }

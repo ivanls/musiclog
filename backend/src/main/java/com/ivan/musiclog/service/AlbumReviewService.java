@@ -127,7 +127,7 @@ public class AlbumReviewService {
     }
 
     public List<AlbumReviewResponse> findBySpotifyAlbumId(String spotifyAlbumId) {
-        return albumReviewRepository.findByAlbumListen_Album_SpotifyAlbumId(spotifyAlbumId)
+        return albumReviewRepository.findByAlbumListen_Album_SpotifyAlbumIdOrderByCreatedAtDesc(spotifyAlbumId)
                 .stream()
                 .map(this::toResponse)
                 .toList();

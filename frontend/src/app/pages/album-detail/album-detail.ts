@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { SpotifyService } from '../../core/spotify';
 import { SpotifyAlbum } from '../../models/spotify.models';
@@ -34,6 +34,33 @@ export class AlbumDetail implements OnInit {
   state = signal<AlbumUserState | null>(null);
   editing = signal<number | null>(null);
   ratings = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  communityReviews = signal<AlbumReview[]>([]);
+
+  latestReviewsByUser = computed<AlbumReview[]>(() => {
+    const byUser = new Map<string, AlbumReview>();
+
+    for (const review of this.communityReviews()) {
+      const current = byUser.get(review.username);
+      const reviewTime = new Date(review.createdAt ?? 0).getTime();
+      const currentTime = current ? new Date(current.createdAt ?? 0).getTime() : -Infinity;
+
+      if (!current || reviewTime > currentTime) {
+        byUser.set(review.username, review);
+      }
+    }
+
+    return [...byUser.values()];
+  });
+
+  averageRating = computed<number | null>(() => {
+    const latest = this.latestReviewsByUser();
+
+    if (latest.length === 0) {
+      return null;
+    }
+
+    return latest.reduce((sum, review) => sum + review.rating, 0) / latest.length;
+  });
 
   rating = new FormControl<number | null>(null, {
     validators: [Validators.required, Validators.min(0), Validators.max(10)],
@@ -64,6 +91,8 @@ export class AlbumDetail implements OnInit {
     if (this.auth.isLoggedIn()) {
       this.loadState();
     }
+
+    this.loadCommunityReviews();
   }
 
   private loadState() {
@@ -89,7 +118,11 @@ export class AlbumDetail implements OnInit {
 
   deleteReview(reviewId: number) {
     this.reviewService.deleteReview(reviewId).subscribe({
-      next: () => this.loadState(),
+      next: () => {
+        this.loadState();
+        this.loadCommunityReviews();
+      },
+
       error: (err) => this.error.set(err.error?.message ?? 'No se pudo borrar la review'),
     });
   }
@@ -131,6 +164,7 @@ export class AlbumDetail implements OnInit {
     this.rating.reset(null);
     this.reviewText.reset('');
     this.loadState();
+    this.loadCommunityReviews();
   }
 
   startEdit(review: AlbumReview) {
@@ -143,5 +177,12 @@ export class AlbumDetail implements OnInit {
     this.editing.set(null);
     this.rating.reset(null);
     this.reviewText.reset('');
+  }
+
+  loadCommunityReviews() {
+    this.reviewService.getByAlbum(this.albumId).subscribe({
+      next: (reviews) => this.communityReviews.set(reviews),
+      error: (err) => this.error.set(err.error?.message ?? 'No se pudieron cargar las reseñas'),
+    });
   }
 }

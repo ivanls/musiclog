@@ -98,3 +98,43 @@ h3 {
   margin: 0;
   font-size: 1rem;
 }
+
+.community {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.community-summary {
+  color: var(--text-muted);
+}
+
+.community-reviews {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.community-review {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-hover);
+}
+
+.community-review p {
+  margin: 0.25rem 0;
+}
+
+.community-review-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.community-review-date {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}

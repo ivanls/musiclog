@@ -11,7 +11,7 @@ public interface AlbumReviewRepository extends JpaRepository<AlbumReview, Long> 
 
     boolean existsByAlbumListen_Id(Long albumListenId);
 
-    List<AlbumReview> findByAlbumListen_Album_SpotifyAlbumId(String spotifyAlbumId);
+    List<AlbumReview> findByAlbumListen_Album_SpotifyAlbumIdOrderByCreatedAtDesc(String spotifyAlbumId);
 
     Page<AlbumReview> findByAlbumListen_User_IdAndAlbumListen_Album_SpotifyAlbumIdOrderByCreatedAtDesc(
             Long userId,

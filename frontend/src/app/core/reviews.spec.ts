@@ -67,4 +67,14 @@ describe('ReviewService', () => {
 
     req.flush(null);
   });
+
+  it('getByAlbum pide las reseñas públicas de un álbum', () => {
+    service.getByAlbum('abc').subscribe();
+
+    const req = http.expectOne('/api/reviews/album/abc');
+
+    expect(req.request.method).toBe('GET');
+
+    req.flush([]);
+  });
 });

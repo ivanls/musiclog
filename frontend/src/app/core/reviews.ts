@@ -28,4 +28,8 @@ export class ReviewService {
       params: { page, size },
     });
   }
+
+  getByAlbum(spotifyAlbumId: string) {
+    return this.http.get<AlbumReview[]>(`/api/reviews/album/${spotifyAlbumId}`);
+  }
 }
