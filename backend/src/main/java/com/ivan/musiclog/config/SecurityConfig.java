@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ivan.musiclog.dto.ApiError;
 import com.ivan.musiclog.security.CustomUserDetailsService;
 import com.ivan.musiclog.security.JwtAuthenticationFilter;
+import com.ivan.musiclog.security.RateLimitFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,6 +26,7 @@ public class SecurityConfig {
     private final CustomUserDetailsService customUserDetailsService;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final ObjectMapper objectMapper;
+    private final RateLimitFilter rateLimitFilter;
 
     public SecurityConfig(
             CustomUserDetailsService customUserDetailsService,
@@ -34,6 +36,7 @@ public class SecurityConfig {
         this.customUserDetailsService = customUserDetailsService;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.objectMapper = objectMapper;
+        this.rateLimitFilter = new RateLimitFilter(objectMapper);
     }
 
     @Bean
@@ -107,6 +110,10 @@ public class SecurityConfig {
                                 HttpMethod.GET, "/api/reviews/**"
                         ).permitAll()
                         .anyRequest().authenticated()
+                )
+                .addFilterBefore(
+                        rateLimitFilter,
+                        UsernamePasswordAuthenticationFilter.class
                 )
                 .addFilterBefore(
                         jwtAuthenticationFilter,
