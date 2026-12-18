@@ -1,10 +1,17 @@
 package com.ivan.musiclog.service;
 
-import com.ivan.musiclog.dto.*;
-import com.ivan.musiclog.entity.*;
+import com.ivan.musiclog.dto.AlbumReviewResponse;
+import com.ivan.musiclog.dto.CreateAlbumReviewRequest;
+import com.ivan.musiclog.dto.UpdateAlbumReviewRequest;
+import com.ivan.musiclog.entity.Album;
+import com.ivan.musiclog.entity.AlbumListen;
+import com.ivan.musiclog.entity.AlbumReview;
+import com.ivan.musiclog.entity.User;
 import com.ivan.musiclog.exception.AccessDeniedException;
 import com.ivan.musiclog.exception.AlbumReviewNotFoundException;
-import com.ivan.musiclog.repository.*;
+import com.ivan.musiclog.repository.AlbumListenRepository;
+import com.ivan.musiclog.repository.AlbumReviewRepository;
+import com.ivan.musiclog.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,9 +23,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @Service
+@Transactional
 public class AlbumReviewService {
     private final AlbumReviewRepository albumReviewRepository;
     private final UserRepository userRepository;

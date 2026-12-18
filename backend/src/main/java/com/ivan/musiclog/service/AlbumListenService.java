@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
 public class AlbumListenService {
     private final AlbumListenRepository albumListenRepository;
     private final AlbumReviewRepository albumReviewRepository;
