@@ -1,5 +1,7 @@
 # MusicLog
 
+[![CI](https://github.com/ivanls/musiclog/actions/workflows/ci.yml/badge.svg)](https://github.com/ivanls/musiclog/actions/workflows/ci.yml)
+
 Diario musical: registra los álbumes que escuchas y escribe reseñas que pueden cambiar con el tiempo. A diferencia de las webs de puntuación clásicas, aquí puedes reseñar el mismo álbum varias veces, y la media pública se calcula con **la última reseña de cada usuario**, no con el histórico completo.
 
 La búsqueda y los metadatos de artistas, álbumes y canciones se obtienen de la API de Spotify.
@@ -143,6 +145,15 @@ npx ng build
 ```
 
 > `MusiclogApplicationTests` carga el contexto completo de Spring, por lo que necesita PostgreSQL arrancado y las variables de entorno disponibles.
+
+## Integración continua
+
+Cada push a `main` y cada Pull Request ejecuta el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) en GitHub Actions:
+
+- **Backend:** Java 21, un PostgreSQL 16 efímero como servicio y `./mvnw test`.
+- **Frontend:** Node 22, `npm ci`, `npx ng test --watch=false` y `npx ng build`.
+
+Si algo falla, el commit aparece en rojo y el merge queda bloqueado (si activas la protección de rama).
 
 ## Despliegue
 
