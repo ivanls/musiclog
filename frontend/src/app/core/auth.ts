@@ -12,6 +12,13 @@ export class Auth {
   readonly isLoggedIn = signal(!!localStorage.getItem('token'));
   readonly username = signal(localStorage.getItem('username') ?? '');
 
+  constructor() {
+    const token = localStorage.getItem('token');
+    if (token && this.isTokenExpired(token)) {
+      this.clearSession();
+    }
+  }
+
   login(request: LoginRequest) {
     return this.http
       .post<AuthResponse>('/auth/login', request)
@@ -25,10 +32,7 @@ export class Auth {
   }
 
   logout(): void {
-    localStorage.removeItem('token');
-    localStorage.removeItem('username');
-    this.isLoggedIn.set(false);
-    this.username.set('');
+    this.clearSession();
     this.router.navigateByUrl('/login');
   }
 
@@ -37,5 +41,29 @@ export class Auth {
     localStorage.setItem('username', response.user.username);
     this.isLoggedIn.set(true);
     this.username.set(response.user.username);
+  }
+
+  private clearSession(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('username');
+    this.isLoggedIn.set(false);
+    this.username.set('');
+  }
+
+  private isTokenExpired(token: string): boolean {
+    try {
+      const parts = token.split('.');
+      if (parts.length !== 3) {
+        return true;
+      }
+
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+      const payload = JSON.parse(atob(padded)) as { exp?: number };
+
+      return typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now();
+    } catch {
+      return true;
+    }
   }
 }
