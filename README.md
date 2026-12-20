@@ -244,6 +244,9 @@ La autenticación se envía en la cabecera `Authorization: Bearer <token>`.
 | POST | `/auth/register` | Registrar usuario y devolver JWT | No |
 | POST | `/auth/login` | Iniciar sesión (usuario o email) y devolver JWT | No |
 | GET | `/auth/me` | Datos del usuario actual | Sí |
+| DELETE | `/auth/me` | Borrar datos del usuario actual | Sí |
+
+
 
 ### Spotify (`/api/spotify`)
 

@@ -6,6 +6,7 @@ import com.ivan.musiclog.dto.RegisterRequest;
 import com.ivan.musiclog.dto.UserResponse;
 import com.ivan.musiclog.service.AuthService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -36,5 +37,11 @@ public class AuthController {
     @GetMapping("/me")
     public UserResponse me() {
         return authService.getCurrentUser();
+    }
+
+    @DeleteMapping("/me")
+    public ResponseEntity<Void> deleteMe() {
+        authService.deleteCurrentUser();
+        return ResponseEntity.noContent().build();
     }
 }

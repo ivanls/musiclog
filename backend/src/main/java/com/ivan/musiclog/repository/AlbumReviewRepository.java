@@ -4,6 +4,9 @@ import com.ivan.musiclog.entity.AlbumReview;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -40,5 +43,11 @@ public interface AlbumReviewRepository extends JpaRepository<AlbumReview, Long> 
     List<AlbumReview> findByAlbumListen_User_IdAndAlbumListen_Album_SpotifyAlbumIdOrderByCreatedAtDesc(
             Long userId,
             String spotifyAlbumId
+    );
+
+    @Modifying
+    @Query("delete from AlbumReview r where r.albumListen.user.id = :userId")
+    int deleteByUserId(
+            @Param("userId") Long userId
     );
 }

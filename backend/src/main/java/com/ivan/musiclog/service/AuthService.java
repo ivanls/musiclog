@@ -5,7 +5,10 @@ import com.ivan.musiclog.dto.LoginRequest;
 import com.ivan.musiclog.dto.RegisterRequest;
 import com.ivan.musiclog.dto.UserResponse;
 import com.ivan.musiclog.entity.User;
+import com.ivan.musiclog.repository.AlbumListenRepository;
+import com.ivan.musiclog.repository.AlbumReviewRepository;
 import com.ivan.musiclog.repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -24,12 +27,16 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final AlbumReviewRepository albumReviewRepository;
+    private final AlbumListenRepository albumListenRepository;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, JwtService jwtService, AlbumReviewRepository albumReviewRepository, AlbumListenRepository albumListenRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.albumReviewRepository = albumReviewRepository;
+        this.albumListenRepository = albumListenRepository;
     }
 
     public AuthResponse register(RegisterRequest request) {
@@ -78,6 +85,19 @@ public class AuthService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         return new AuthResponse(token, toUserResponse(user));
+    }
+
+    @Transactional
+    public void deleteCurrentUser() {
+        String username = SecurityContextHolder.getContext()
+                .getAuthentication().getName();
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        albumReviewRepository.deleteByUserId(user.getId());
+        albumListenRepository.deleteByUserId(user.getId());
+        userRepository.delete(user);
     }
 
     public UserResponse getCurrentUser() {
