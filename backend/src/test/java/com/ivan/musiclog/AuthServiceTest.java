@@ -4,6 +4,8 @@ import com.ivan.musiclog.dto.AuthResponse;
 import com.ivan.musiclog.dto.LoginRequest;
 import com.ivan.musiclog.dto.RegisterRequest;
 import com.ivan.musiclog.entity.User;
+import com.ivan.musiclog.repository.AlbumListenRepository;
+import com.ivan.musiclog.repository.AlbumReviewRepository;
 import com.ivan.musiclog.repository.UserRepository;
 import com.ivan.musiclog.service.AuthService;
 import com.ivan.musiclog.service.JwtService;
@@ -11,6 +13,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -20,6 +23,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
@@ -42,6 +46,12 @@ public class AuthServiceTest {
 
     @Mock
     private JwtService jwtService;
+
+    @Mock
+    private AlbumReviewRepository albumReviewRepository;
+
+    @Mock
+    private AlbumListenRepository albumListenRepository;
 
     @InjectMocks
     private AuthService authService;
@@ -189,5 +199,40 @@ public class AuthServiceTest {
         assertEquals("Bad credentials", exception.getMessage());
 
         verifyNoInteractions(jwtService);
+    }
+
+    @Test
+    void deleteCurrentUserDeletesReviewsListensAndUser() {
+        User user = new User();
+        user.setId(1L);
+        user.setUsername("ivan");
+        user.setEmail("ivan@example.com");
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("ivan", null)
+        );
+
+        when(userRepository.findByUsername("ivan"))
+                .thenReturn(Optional.of(user));
+
+        authService.deleteCurrentUser();
+
+        verify(albumReviewRepository).deleteByUserId(1L);
+        verify(albumListenRepository).deleteByUserId(1L);
+        verify(userRepository).delete(user);
+    }
+
+    @Test
+    void deleteCurrentUserFailsWhenUserDoesNotExist() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("fantasma", null)
+        );
+
+        when(userRepository.findByUsername("fantasma")).thenReturn(Optional.empty());
+
+        assertThrows(UsernameNotFoundException.class, () -> authService.deleteCurrentUser());
+
+        verifyNoInteractions(albumReviewRepository, albumListenRepository);
+        verify(userRepository, never()).delete(any());
     }
 }
