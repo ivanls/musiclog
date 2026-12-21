@@ -5,11 +5,14 @@
     @if (auth.isLoggedIn()) {
       <a routerLink="/me">Mis reviews</a>
       <a routerLink="/listens">Mis escuchados</a>
+      <a routerLink="/cuenta">Mi cuenta</a>
+
       <span>Hola, {{ auth.username() }}</span>
       <button (click)="logout()">Salir</button>
     } @else {
       <a routerLink="/login">Iniciar sesión</a>
       <a routerLink="/register">Registrarse</a>
+      <a routerLink="/privacidad">Privacidad</a>
     }
   </nav>
 </header>
