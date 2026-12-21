@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
-import { LoginRequest, AuthResponse, RegisterRequest } from '../models/auth.models';
+import { LoginRequest, AuthResponse, RegisterRequest, User } from '../models/auth.models';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
@@ -66,4 +66,17 @@ export class Auth {
       return true;
     }
   }
+
+  getMe() {
+  return this.http.get<User>('/auth/me');
+}
+
+deleteAccount() {
+  return this.http.delete<void>('/auth/me').pipe(
+    tap(() => {
+      this.clearSession();
+      this.router.navigateByUrl('/');
+    })
+  );
+}
 }
