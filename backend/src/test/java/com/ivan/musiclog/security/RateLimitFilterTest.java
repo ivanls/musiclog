@@ -19,6 +19,10 @@ class RateLimitFilterTest {
         return send("POST", path, ip, null);
     }
 
+    private MockHttpServletResponse get(String path, String ip) throws Exception {
+        return send("GET", path, ip, null);
+    }
+
     private MockHttpServletResponse send(
             String method, String path, String remoteAddr, String forwardedFor) throws Exception {
 
@@ -103,5 +107,42 @@ class RateLimitFilterTest {
             assertEquals(200, post("/api/spotify/search", "8.8.8.8").getStatus());
             assertEquals(200, send("GET", "/auth/login", "8.8.8.8", null).getStatus());
         }
+    }
+
+    @Test
+    void blocksSpotifyAfterSixtyRequestsAcrossDifferentIds() throws Exception {
+        for (int i = 0; i < 60; i++){
+            assertEquals(200, get("/api/spotify/albums/id-" + i, "6.6.6.6"). getStatus());
+        }
+        MockHttpServletResponse blocked = get("/api/spotify/search?q=test", "6.6.6.6");
+        assertEquals(429, blocked.getStatus());
+        assertEquals("60", blocked.getHeader("Retry-After"));
+        assertTrue(blocked.getContentAsString().contains("Demasiados intentos"));
+    }
+
+    @Test
+    void spotifyLimitIsSeparatePerIpAndFromAuth() throws Exception {
+        for (int i = 0; i < 60; i++){
+            assertEquals(200, get("/api/spotify/albums/id-" + i, "6.6.6.6"). getStatus());
+        }
+        MockHttpServletResponse blocked = get("/api/spotify/search?q=test", "6.6.6.6");
+        assertEquals(429, blocked.getStatus());
+        assertEquals("60", blocked.getHeader("Retry-After"));
+        assertTrue(blocked.getContentAsString().contains("Demasiados intentos"));
+
+        MockHttpServletResponse getRequest = get("/api/spotify/albums/x", "7.7.7.7");
+        assertEquals(200, getRequest.getStatus());
+
+        MockHttpServletResponse postRequest = post("/auth/login", "6.6.6.6");
+        assertEquals(200, postRequest.getStatus());
+    }
+
+    @Test
+    void doesNotMatchLookalikePaths() throws Exception {
+        for (int i = 0; i < 70; i++){
+            assertEquals(200, get("/api/spotifyfoo/albums/id-" + i, "6.6.6.6"). getStatus());
+        }
+        MockHttpServletResponse blocked = get("/api/spotify/search?q=test", "6.6.6.6");
+        assertEquals(200, get("/api/spotify/search?q=test", "6.6.6.6").getStatus());
     }
 }

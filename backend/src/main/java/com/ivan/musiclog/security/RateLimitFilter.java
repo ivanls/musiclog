@@ -24,6 +24,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final int LOGIN_LIMIT = 10;
     private static final int REGISTER_LIMIT = 5;
     private static final int CLEANUP_EVERY = 100;
+    private static final int SPOTIFY_LIMIT = 60;
 
     private final ObjectMapper objectMapper;
     private final LongSupplier clock;
@@ -48,13 +49,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
-        int limit = limitFor(request);
+        String bucket = bucketFor(request);
+        int limit = limitFor(bucket);
         if (limit == 0) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String key = request.getRequestURI() + "|" + clientIp(request);
+        String key = bucket + "|" + clientIp(request);
         long retryAfterMillis;
 
         synchronized (lock) {
@@ -105,18 +107,37 @@ public class RateLimitFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private int limitFor(HttpServletRequest request) {
-        if (!"POST".equalsIgnoreCase(request.getMethod())) {
+    private int limitFor(String bucket) {
+        if (bucket == null){
             return 0;
         }
-        String path = request.getRequestURI();
-        if ("/auth/login".equals(path)) {
+        if (bucket.equals("/auth/login")) {
             return LOGIN_LIMIT;
         }
-        if ("/auth/register".equals(path)) {
+        if (bucket.equals("/auth/register")) {
             return REGISTER_LIMIT;
         }
+        if (bucket.equals("/api/spotify")){
+            return SPOTIFY_LIMIT;
+        }
         return 0;
+    }
+
+    private String bucketFor(HttpServletRequest request){
+        String path = request.getRequestURI();
+        if ("POST".equalsIgnoreCase(request.getMethod())){
+            if("/auth/login".equals(path)){
+                return "/auth/login";
+            }
+            if("/auth/register".equals(path)){
+                return "/auth/register";
+            }
+        }
+        if ("GET".equalsIgnoreCase(request.getMethod()) &&
+                ("/api/spotify".equals(path) || path.startsWith("/api/spotify/"))){
+            return "/api/spotify";
+        }
+        return null;
     }
 
     // En Render el proxy añade la IP real al final de X-Forwarded-For.
@@ -134,4 +155,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }
         return request.getRemoteAddr();
     }
+
+
 }
