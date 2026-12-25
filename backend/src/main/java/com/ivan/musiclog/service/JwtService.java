@@ -3,6 +3,7 @@ package com.ivan.musiclog.service;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +16,8 @@ import java.util.function.Function;
 
 @Service
 public class JwtService {
+
+    private static final int MAX_TOKEN_LENGTH = 2048;
 
     @Value("${jwt.secret}")
     private String secretKey;
@@ -49,6 +52,15 @@ public class JwtService {
     }
 
     private Claims extractAllClaims(String token) {
+        // Solo aceptamos JWS compactos (header.payload.signature). Los JWE (5 partes)
+        // nunca llegan al parser: evita rutas de descifrado/descompresión no usadas.
+        if (token == null || token.length() > MAX_TOKEN_LENGTH) {
+            throw new MalformedJwtException("Invalid JWT");
+        }
+        String[] parts = token.split("\\.", -1);
+        if (parts.length != 3 || parts[0].isEmpty() || parts[1].isEmpty() || parts[2].isEmpty()) {
+            throw new MalformedJwtException("Invalid JWT");
+        }
 
         return Jwts.parser()
                 .verifyWith(getSigningKey())

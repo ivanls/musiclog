@@ -2,6 +2,7 @@ package com.ivan.musiclog;
 
 import com.ivan.musiclog.service.JwtService;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.MalformedJwtException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -79,5 +80,27 @@ class JwtServiceTest {
         String token = jwtService.generateToken(userDetails("ivan"));
 
         assertFalse(jwtService.isTokenValid(token, userDetails("ivan")));
+    }
+
+    @Test
+    void rejectsJweTokenBeforeParsing() {
+        String jwe = "eyJhbGciOiJSU0EtT0FFUCIsImVuYyI6IkExMjhHQ00iLCJ6aXAiOiJERUYifQ"
+                + ".encryptedKey.iv.ciphertext.tag";
+
+        assertThrows(MalformedJwtException.class, () -> jwtService.extractUsername(jwe));
+    }
+
+    @Test
+    void rejectsOversizedToken() {
+        String oversized = "a".repeat(2049);
+
+        assertThrows(MalformedJwtException.class, () -> jwtService.extractUsername(oversized));
+    }
+
+    @Test
+    void rejectsTokenWithEmptyParts() {
+        assertThrows(MalformedJwtException.class, () -> jwtService.extractUsername("a..b"));
+        assertThrows(MalformedJwtException.class, () -> jwtService.extractUsername(".b.c"));
+        assertThrows(MalformedJwtException.class, () -> jwtService.extractUsername("a.b."));
     }
 }
