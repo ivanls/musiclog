@@ -1,6 +1,7 @@
 package com.ivan.musiclog;
 
 import com.ivan.musiclog.dto.AuthResponse;
+import com.ivan.musiclog.dto.ChangePasswordRequest;
 import com.ivan.musiclog.dto.LoginRequest;
 import com.ivan.musiclog.dto.RegisterRequest;
 import com.ivan.musiclog.entity.User;
@@ -25,6 +26,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 
@@ -234,5 +236,74 @@ public class AuthServiceTest {
 
         verifyNoInteractions(albumReviewRepository, albumListenRepository);
         verify(userRepository, never()).delete(any());
+    }
+
+    @Test
+    void changePasswordEncodesAndSavesNewPassword() {
+        User user = new User();
+        user.setId(1L);
+        user.setUsername("ivan");
+        user.setPassword("oldHash");
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("ivan", null)
+        );
+
+        ChangePasswordRequest request = new ChangePasswordRequest("oldPass", "newPassword123");
+
+        when(userRepository.findByUsername("ivan")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("oldPass", "oldHash")).thenReturn(true);
+        when(passwordEncoder.encode("newPassword123")).thenReturn("newHash");
+
+        authService.changeCurrentPassword(request);
+
+        assertEquals("newHash", user.getPassword());
+        verify(userRepository).save(user);
+    }
+
+    @Test
+    void changePasswordRejectsWrongCurrentPassword() {
+        User user = new User();
+        user.setId(1L);
+        user.setUsername("ivan");
+        user.setPassword("oldHash");
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("ivan", null)
+        );
+
+        ChangePasswordRequest request = new ChangePasswordRequest("wrongPass", "newPassword123");
+
+        when(userRepository.findByUsername("ivan")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("wrongPass", "oldHash")).thenReturn(false);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> authService.changeCurrentPassword(request)
+        );
+
+        assertEquals(400, exception.getStatusCode().value());
+        assertEquals("oldHash", user.getPassword());
+        verify(passwordEncoder, never()).encode(any());
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void changePasswordFailsWhenUserDoesNotExist() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("fantasma", null)
+        );
+
+        when(userRepository.findByUsername("fantasma")).thenReturn(Optional.empty());
+
+        ChangePasswordRequest request = new ChangePasswordRequest("oldPass", "newPassword123");
+
+        assertThrows(
+                UsernameNotFoundException.class,
+                () -> authService.changeCurrentPassword(request)
+        );
+
+        verifyNoInteractions(passwordEncoder);
+        verify(userRepository, never()).save(any());
     }
 }

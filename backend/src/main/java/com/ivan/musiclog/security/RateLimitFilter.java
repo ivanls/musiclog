@@ -25,6 +25,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final int REGISTER_LIMIT = 5;
     private static final int CLEANUP_EVERY = 100;
     private static final int SPOTIFY_LIMIT = 60;
+    private static final int CHANGE_PASSWORD_LIMIT = 5;
 
     private final ObjectMapper objectMapper;
     private final LongSupplier clock;
@@ -120,6 +121,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if (bucket.equals("/api/spotify")){
             return SPOTIFY_LIMIT;
         }
+        if (bucket.equals("/auth/me/password")){
+            return CHANGE_PASSWORD_LIMIT;
+        }
         return 0;
     }
 
@@ -136,6 +140,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
         if ("GET".equalsIgnoreCase(request.getMethod()) &&
                 ("/api/spotify".equals(path) || path.startsWith("/api/spotify/"))){
             return "/api/spotify";
+        }
+        if ("PATCH".equalsIgnoreCase(request.getMethod()) &&
+                ("/auth/me/password".equals(path))){
+            return "/auth/me/password";
         }
         return null;
     }

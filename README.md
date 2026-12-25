@@ -245,6 +245,7 @@ La autenticación se envía en la cabecera `Authorization: Bearer <token>`.
 | POST | `/auth/login` | Iniciar sesión (usuario o email) y devolver JWT | No |
 | GET | `/auth/me` | Datos del usuario actual | Sí |
 | DELETE | `/auth/me` | Borrar datos del usuario actual | Sí |
+| PATCH | `/auth/me/password` | Cambiar la contraseña del usuario actual | Sí |
 
 
 
