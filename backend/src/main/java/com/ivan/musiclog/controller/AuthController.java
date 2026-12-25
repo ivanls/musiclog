@@ -1,9 +1,6 @@
 package com.ivan.musiclog.controller;
 
-import com.ivan.musiclog.dto.AuthResponse;
-import com.ivan.musiclog.dto.LoginRequest;
-import com.ivan.musiclog.dto.RegisterRequest;
-import com.ivan.musiclog.dto.UserResponse;
+import com.ivan.musiclog.dto.*;
 import com.ivan.musiclog.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -42,6 +39,14 @@ public class AuthController {
     @DeleteMapping("/me")
     public ResponseEntity<Void> deleteMe() {
         authService.deleteCurrentUser();
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/me/password")
+    public ResponseEntity<Void> changeCurrentPassword(
+            @Valid
+            @RequestBody ChangePasswordRequest request){
+        authService.changeCurrentPassword(request);
         return ResponseEntity.noContent().build();
     }
 }

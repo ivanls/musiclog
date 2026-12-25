@@ -23,6 +23,10 @@ class RateLimitFilterTest {
         return send("GET", path, ip, null);
     }
 
+    private MockHttpServletResponse patch(String path, String ip) throws Exception {
+        return send("PATCH", path, ip, null);
+    }
+
     private MockHttpServletResponse send(
             String method, String path, String remoteAddr, String forwardedFor) throws Exception {
 
@@ -144,5 +148,20 @@ class RateLimitFilterTest {
         }
         MockHttpServletResponse blocked = get("/api/spotify/search?q=test", "6.6.6.6");
         assertEquals(200, get("/api/spotify/search?q=test", "6.6.6.6").getStatus());
+    }
+
+    @Test
+    void blocksPasswordChangeAfterFiveAttemptsPerIp() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            assertEquals(200, patch("/auth/me/password", "9.9.9.9").getStatus());
+        }
+
+        MockHttpServletResponse blocked = patch("/auth/me/password", "9.9.9.9");
+        assertEquals(429, blocked.getStatus());
+        assertEquals("60", blocked.getHeader("Retry-After"));
+        assertTrue(blocked.getContentAsString().contains("Demasiados intentos"));
+
+        // El límite de cambio de contraseña no afecta al login
+        assertEquals(200, post("/auth/login", "9.9.9.9").getStatus());
     }
 }

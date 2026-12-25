@@ -1,14 +1,12 @@
 package com.ivan.musiclog.service;
 
-import com.ivan.musiclog.dto.AuthResponse;
-import com.ivan.musiclog.dto.LoginRequest;
-import com.ivan.musiclog.dto.RegisterRequest;
-import com.ivan.musiclog.dto.UserResponse;
+import com.ivan.musiclog.dto.*;
 import com.ivan.musiclog.entity.User;
 import com.ivan.musiclog.repository.AlbumListenRepository;
 import com.ivan.musiclog.repository.AlbumReviewRepository;
 import com.ivan.musiclog.repository.UserRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -17,6 +15,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -98,6 +97,22 @@ public class AuthService {
         albumReviewRepository.deleteByUserId(user.getId());
         albumListenRepository.deleteByUserId(user.getId());
         userRepository.delete(user);
+    }
+
+    @Transactional
+    public void changeCurrentPassword (ChangePasswordRequest request) {
+        String username = SecurityContextHolder.getContext()
+                .getAuthentication().getName();
+
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+
+        if(passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())){
+            user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+            userRepository.save(user);
+        } else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña actual no es correcta");
+        }
     }
 
     public UserResponse getCurrentUser() {
