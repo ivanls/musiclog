@@ -62,7 +62,7 @@ public class AlbumReviewController {
     }
 
     @GetMapping("/recent")
-    public List<AlbumReviewResponse> getRecentReviews(@RequestParam(defaultValue = "6") int size){
+    public List<AlbumReviewResponse> getRecentReviews(@RequestParam(defaultValue = "4") int size){
         return albumReviewService.findRecentReviews(size);
     }
 

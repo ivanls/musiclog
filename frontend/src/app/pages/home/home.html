@@ -55,3 +55,31 @@
     }
   }
 }
+
+@if (recentReviews().length > 0) {
+  <section class="recent">
+    <h2>Ultimas reseñas de la comunidad</h2>
+    <div class="review-cards">
+      @for (review of recentReviews(); track review.id) {
+        <a class="review-card" [routerLink]="['/album', review.spotifyAlbumId]">
+          @if (review.imageUrl) {
+            <img [src]="review.imageUrl" [alt]="review.albumName" />
+          }
+
+          <div class="review-body">
+            <h3>{{ review.albumName }}</h3>
+            <!-- album name -->
+            <p>{{ review.artistName }}</p>
+            <!-- artist name -->
+            <p class="review-meta">{{ review.username }} · {{ review.rating }}/10</p>
+            <!-- username · rating -->
+            @if (review.reviewText) {
+              <p>{{ review.reviewText }}</p>
+              <!-- review text -->
+            }
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+}

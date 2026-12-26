@@ -32,4 +32,8 @@ export class ReviewService {
   getByAlbum(spotifyAlbumId: string) {
     return this.http.get<AlbumReview[]>(`/api/reviews/album/${spotifyAlbumId}`);
   }
+
+  getRecent(size = 4) {
+    return this.http.get<AlbumReview[]>('/api/reviews/recent', { params: { size } });
+  }
 }
