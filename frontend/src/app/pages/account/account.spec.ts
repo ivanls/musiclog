@@ -11,6 +11,7 @@ describe('Account', () => {
   const authMock = {
     getMe: () => of({ id: 1, username: 'test', email: 'test@example.com' }),
     deleteAccount: () => of(void 0),
+    changePassword: () => of(void 0)
   };
 
   beforeEach(async () => {

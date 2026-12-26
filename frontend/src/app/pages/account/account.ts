@@ -1,11 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/auth';
 import { User } from '../../models/auth.models';
 
 @Component({
   selector: 'app-account',
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   templateUrl: './account.html',
   styleUrl: './account.css',
 })
@@ -16,6 +17,15 @@ export class Account implements OnInit {
   loading = signal(true);
   deleting = signal(false);
   error = signal('');
+
+  changingPassword = signal(false);
+  passwordError = signal('');
+  passwordSuccess = signal('');
+  showPasswordForm = signal(false);
+
+  currentPassword = '';
+  newPassword = '';
+  confirmPassword = '';
 
   ngOnInit(): void {
     this.auth.getMe().subscribe({
@@ -28,6 +38,47 @@ export class Account implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  changePassword(): void {
+    this.passwordError.set('');
+    this.passwordSuccess.set('');
+
+    if (!this.currentPassword) {
+      this.passwordError.set('Introduce tu contraseña actual');
+      return;
+    }
+    if (this.newPassword.length < 8) {
+      this.passwordError.set('La nueva contraseña debe tener al menos 8 caracteres');
+      return;
+    }
+    if (this.newPassword !== this.confirmPassword) {
+      this.passwordError.set('Las contraseñas no coinciden');
+      return;
+    }
+
+    this.changingPassword.set(true);
+
+    this.auth
+      .changePassword({
+        currentPassword: this.currentPassword,
+        newPassword: this.newPassword,
+      })
+      .subscribe({
+        next: () => {
+          this.changingPassword.set(false);
+          this.passwordSuccess.set('Contraseña actualizada');
+          this.currentPassword = '';
+          this.newPassword = '';
+          this.confirmPassword = '';
+        },
+        error: (err) => {
+          this.changingPassword.set(false);
+          this.passwordError.set(
+            err.error?.message ?? 'No se pudo cambiar la contraseña'
+          );
+        },
+      });
   }
 
   deleteAccount(): void {
@@ -48,5 +99,9 @@ export class Account implements OnInit {
         this.deleting.set(false);
       },
     });
+  }
+
+  togglePasswordForm(): void {
+    this.showPasswordForm.set(!this.showPasswordForm());
   }
 }
