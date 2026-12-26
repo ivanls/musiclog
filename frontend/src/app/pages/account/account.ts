@@ -74,16 +74,14 @@ export class Account implements OnInit {
         },
         error: (err) => {
           this.changingPassword.set(false);
-          this.passwordError.set(
-            err.error?.message ?? 'No se pudo cambiar la contraseña'
-          );
+          this.passwordError.set(err.error?.message ?? 'No se pudo cambiar la contraseña');
         },
       });
   }
 
   deleteAccount(): void {
     const confirmed = confirm(
-      'Esto borrará tu cuenta, tus reseñas y tus escuchas. No se puede deshacer. ¿Continuar?'
+      'Esto borrará tu cuenta, tus reseñas y tus escuchas. No se puede deshacer. ¿Continuar?',
     );
 
     if (!confirmed) {
