@@ -77,4 +77,14 @@ describe('ReviewService', () => {
 
     req.flush([]);
   });
+
+  it('getRecent pide las ultimas reseñas de la comunidad', () => {
+    service.getRecent(4).subscribe();
+
+    const req = http.expectOne('/api/reviews/recent?size=4');
+
+    expect(req.request.method).toBe('GET');
+
+    req.flush([]);
+  });
 });

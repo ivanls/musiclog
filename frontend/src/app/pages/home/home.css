@@ -137,3 +137,62 @@ h2 {
   color: var(--text-muted);
   font-size: 0.85rem;
 }
+
+.recent {
+  margin-top: 3rem;
+}
+
+.review-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space);
+}
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.review-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.review-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 4px);
+}
+
+.review-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.review-body h3,
+.review-body p {
+  margin: 0;
+}
+
+.review-body p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.review-meta {
+  font-size: 0.8rem;
+}

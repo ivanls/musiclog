@@ -4,6 +4,8 @@ import { catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'r
 import { SpotifyService } from '../../core/spotify';
 import { SpotifySearch } from '../../models/spotify.models';
 import { RouterLink } from '@angular/router';
+import { ReviewService } from '../../core/reviews';
+import { AlbumReview } from '../../models/album.models';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -13,13 +15,20 @@ import { RouterLink } from '@angular/router';
 })
 export class Home {
   private readonly spotify = inject(SpotifyService);
+  private readonly reviewService = inject(ReviewService);
 
   readonly query = new FormControl('', { nonNullable: true });
   results = signal<SpotifySearch | null>(null);
   loading = signal(false);
   error = signal('');
+  recentReviews = signal<AlbumReview[]>([]);
 
   constructor() {
+    this.reviewService.getRecent().subscribe({
+      next: (reviews) => this.recentReviews.set(reviews),
+      error: () => {},
+    });
+
     this.query.valueChanges
       .pipe(
         debounceTime(300),
