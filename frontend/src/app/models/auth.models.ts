@@ -24,3 +24,8 @@ export interface ApiError {
   status: number;
   message: string;
 }
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
