@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
-import { LoginRequest, AuthResponse, RegisterRequest, User } from '../models/auth.models';
+import { LoginRequest, AuthResponse, RegisterRequest, User, ChangePasswordRequest } from '../models/auth.models';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
@@ -78,5 +78,9 @@ deleteAccount() {
       this.router.navigateByUrl('/');
     })
   );
+}
+
+changePassword(request: ChangePasswordRequest) {
+  return this.http.patch<void>('/auth/me/password', request);
 }
 }

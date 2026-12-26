@@ -20,6 +20,60 @@
       <a routerLink="/privacidad">la política de privacidad</a>.
     </p>
 
+      <div class="password">
+      <h2>Cambiar contraseña</h2>
+      <button type="button" (click)="togglePasswordForm()">
+        {{ showPasswordForm() ? 'Cancelar' : 'Cambiar contraseña' }}
+      </button>
+
+      @if (showPasswordForm()) {
+        <form (ngSubmit)="changePassword()">
+          <label>
+            Contraseña actual
+            <input
+              type="password"
+              name="currentPassword"
+              [(ngModel)]="currentPassword"
+              autocomplete="current-password"
+              required
+            />
+          </label>
+          <label>
+            Nueva contraseña
+            <input
+              type="password"
+              name="newPassword"
+              [(ngModel)]="newPassword"
+              autocomplete="new-password"
+              minlength="8"
+              required
+            />
+          </label>
+          <label>
+            Repite la nueva contraseña
+            <input
+              type="password"
+              name="confirmPassword"
+              [(ngModel)]="confirmPassword"
+              autocomplete="new-password"
+              required
+            />
+          </label>
+
+          @if (passwordError()) {
+            <p class="error">{{ passwordError() }}</p>
+          }
+          @if (passwordSuccess()) {
+            <p class="success">{{ passwordSuccess() }}</p>
+          }
+
+          <button type="submit" [disabled]="changingPassword()">
+            {{ changingPassword() ? 'Actualizando...' : 'Guardar contraseña' }}
+          </button>
+        </form>
+      }
+    </div>
+
     <div class="danger">
       <h2>Eliminar cuenta</h2>
       <p>
