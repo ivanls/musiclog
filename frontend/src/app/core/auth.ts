@@ -2,7 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
-import { LoginRequest, AuthResponse, RegisterRequest, User, ChangePasswordRequest } from '../models/auth.models';
+import {
+  LoginRequest,
+  AuthResponse,
+  RegisterRequest,
+  User,
+  ChangePasswordRequest,
+} from '../models/auth.models';
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
@@ -68,19 +74,19 @@ export class Auth {
   }
 
   getMe() {
-  return this.http.get<User>('/auth/me');
-}
+    return this.http.get<User>('/auth/me');
+  }
 
-deleteAccount() {
-  return this.http.delete<void>('/auth/me').pipe(
-    tap(() => {
-      this.clearSession();
-      this.router.navigateByUrl('/');
-    })
-  );
-}
+  deleteAccount() {
+    return this.http.delete<void>('/auth/me').pipe(
+      tap(() => {
+        this.clearSession();
+        this.router.navigateByUrl('/');
+      }),
+    );
+  }
 
-changePassword(request: ChangePasswordRequest) {
-  return this.http.patch<void>('/auth/me/password', request);
-}
+  changePassword(request: ChangePasswordRequest) {
+    return this.http.patch<void>('/auth/me/password', request);
+  }
 }

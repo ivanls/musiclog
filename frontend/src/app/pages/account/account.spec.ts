@@ -11,16 +11,13 @@ describe('Account', () => {
   const authMock = {
     getMe: () => of({ id: 1, username: 'test', email: 'test@example.com' }),
     deleteAccount: () => of(void 0),
-    changePassword: () => of(void 0)
+    changePassword: () => of(void 0),
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Account],
-      providers: [
-        { provide: Auth, useValue: authMock },
-        provideRouter([]),
-      ],
+      providers: [{ provide: Auth, useValue: authMock }, provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Account);

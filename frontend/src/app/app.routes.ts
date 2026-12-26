@@ -19,6 +19,5 @@ export const routes: Routes = [
   { path: 'album/:id', component: AlbumDetail },
   { path: 'artist/:id', component: ArtistDetail },
   { path: 'cuenta', component: Account, canActivate: [authGuard] },
-{ path: 'privacidad', component: Privacy },
-  
+  { path: 'privacidad', component: Privacy },
 ];

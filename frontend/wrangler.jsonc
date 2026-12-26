@@ -3,7 +3,7 @@
   "compatibility_date": "2026-12-18",
   "assets": {
     "directory": "./dist/frontend/browser",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
   },
-  "previews": {}
+  "previews": {},
 }
