@@ -19,11 +19,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -59,7 +61,7 @@ public class AlbumReviewServiceTest {
         SecurityContextHolder.clearContext();
     }
 
-    // Método auxiliar para crear una reseña asociada a AlbumListen.
+    // Metodo auxiliar para crear una reseña asociada a AlbumListen.
     private AlbumReview createReview(User user, Long reviewId,
                                      Integer rating, String reviewText) {
 
@@ -329,5 +331,49 @@ public class AlbumReviewServiceTest {
         );
 
         verify(albumReviewRepository, never()).save(any(AlbumReview.class));
+    }
+
+    @Test
+    void findRecentReviews_shouldReturnMappedReviews() {
+        User ivan = new User(); ivan.setUsername("ivan");
+        User ana = new User(); ana.setUsername("ana");
+        AlbumReview r1 = createReview(ivan, 1L, 9, "Buenísimo");
+        AlbumReview r2 = createReview(ana, 2L, 7, null);
+
+        when(albumReviewRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 6)))
+                .thenReturn(List.of(r1, r2));
+
+        List<AlbumReviewResponse> result = albumReviewService.findRecentReviews(6);
+
+        assertAll(
+                () -> assertEquals(2, result.size()),
+                () -> assertEquals(9, result.getFirst().getRating()),
+                () -> assertEquals("ivan", result.getFirst().getUsername()),
+                () -> assertEquals("Album test", result.getFirst().getAlbumName()),
+                () -> assertEquals(7, result.get(1).getRating()),
+                () -> assertNull(result.get(1).getReviewText())
+        );
+    }
+
+    @Test
+    void findRecentReviews_shouldCapSizeAtTwenty() {
+        when(albumReviewRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 20)))
+                .thenReturn(List.of());
+
+        List<AlbumReviewResponse> result = albumReviewService.findRecentReviews(100);
+
+        assertTrue(result.isEmpty());
+        verify(albumReviewRepository).findAllByOrderByCreatedAtDesc(PageRequest.of(0, 20));
+    }
+
+    @Test
+    void findRecentReviews_shouldRaiseSizeToAtLeastOne() {
+        when(albumReviewRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(0, 1)))
+                .thenReturn(List.of());
+
+        List<AlbumReviewResponse> result = albumReviewService.findRecentReviews(0);
+
+        assertTrue(result.isEmpty());
+        verify(albumReviewRepository).findAllByOrderByCreatedAtDesc(PageRequest.of(0, 1));
     }
 }

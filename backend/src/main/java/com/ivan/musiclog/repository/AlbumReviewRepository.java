@@ -50,4 +50,6 @@ public interface AlbumReviewRepository extends JpaRepository<AlbumReview, Long> 
     int deleteByUserId(
             @Param("userId") Long userId
     );
+
+    List<AlbumReview> findAllByOrderByCreatedAtDesc(Pageable pageable);
 }

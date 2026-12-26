@@ -61,4 +61,9 @@ public class AlbumReviewController {
         albumReviewService.deleteAlbumReview(reviewId);
     }
 
+    @GetMapping("/recent")
+    public List<AlbumReviewResponse> getRecentReviews(@RequestParam(defaultValue = "6") int size){
+        return albumReviewService.findRecentReviews(size);
+    }
+
 }
