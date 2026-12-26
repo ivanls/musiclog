@@ -14,6 +14,7 @@ import com.ivan.musiclog.repository.AlbumReviewRepository;
 import com.ivan.musiclog.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -198,6 +199,17 @@ public class AlbumReviewService {
         }
 
         albumReviewRepository.delete(review);
+    }
+
+    public List<AlbumReviewResponse> findRecentReviews (int size) {
+        int limit = Math.clamp(size, 1, 20);
+        Pageable recentElements = PageRequest.of(0, limit);
+        List<AlbumReviewResponse> response = albumReviewRepository
+                .findAllByOrderByCreatedAtDesc(recentElements)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+        return response;
     }
 
     private void validateReview(Integer rating, String reviewText) {
