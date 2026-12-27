@@ -2,6 +2,7 @@ package com.ivan.musiclog.controller;
 
 import com.ivan.musiclog.dto.AlbumReviewResponse;
 import com.ivan.musiclog.dto.CreateAlbumReviewRequest;
+import com.ivan.musiclog.dto.TopAlbumsResponse;
 import com.ivan.musiclog.dto.UpdateAlbumReviewRequest;
 import com.ivan.musiclog.service.AlbumReviewService;
 import jakarta.validation.Valid;
@@ -64,6 +65,11 @@ public class AlbumReviewController {
     @GetMapping("/recent")
     public List<AlbumReviewResponse> getRecentReviews(@RequestParam(defaultValue = "4") int size){
         return albumReviewService.findRecentReviews(size);
+    }
+
+    @GetMapping("/topAlbums")
+    public List<TopAlbumsResponse> getTopAlbums (@RequestParam (defaultValue = "5") int size) {
+        return albumReviewService.getTopRatedAlbums(size);
     }
 
 }
