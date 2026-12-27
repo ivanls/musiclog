@@ -5,7 +5,7 @@ import { SpotifyService } from '../../core/spotify';
 import { SpotifySearch } from '../../models/spotify.models';
 import { RouterLink } from '@angular/router';
 import { ReviewService } from '../../core/reviews';
-import { AlbumReview } from '../../models/album.models';
+import { AlbumReview, TopAlbums } from '../../models/album.models';
 
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
@@ -22,12 +22,18 @@ export class Home {
   loading = signal(false);
   error = signal('');
   recentReviews = signal<AlbumReview[]>([]);
+  topAlbums = signal<TopAlbums[]>([]);
 
   constructor() {
     this.reviewService.getRecent().subscribe({
       next: (reviews) => this.recentReviews.set(reviews),
       error: () => {},
     });
+
+    this.reviewService.getTopAlbums().subscribe({
+      next: (reviews) => this.topAlbums.set(reviews),
+      error: () => {},
+    }); 
 
     this.query.valueChanges
       .pipe(

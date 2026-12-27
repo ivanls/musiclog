@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import {
   AlbumReview,
   CreateAlbumReviewRequest,
+  TopAlbums,
   UpdateAlbumReviewRequest,
 } from '../models/album.models';
 import { Page } from '../models/page.models';
@@ -36,4 +37,8 @@ export class ReviewService {
   getRecent(size = 4) {
     return this.http.get<AlbumReview[]>('/api/reviews/recent', { params: { size } });
   }
+
+  getTopAlbums(size= 5) {
+    return this.http.get<TopAlbums[]>('/api/reviews/topAlbums', { params: { size } });
+  } 
 }

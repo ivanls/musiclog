@@ -279,6 +279,9 @@ La autenticación se envía en la cabecera `Authorization: Bearer <token>`.
 | GET | `/api/reviews/{reviewId}` | Detalle de una reseña | No |
 | PATCH | `/api/reviews/{reviewId}` | Editar una reseña propia | Sí |
 | DELETE | `/api/reviews/{reviewId}` | Borrar una reseña propia | Sí |
+| GET | `/api/reviews/topAlbums?size=5` | Álbumes mejor valorados por la comunidad | No |
+| GET | `/api/reviews/recent?size=4` | Últimas reseñas en home | No |
+
 
 ### Operación
 
