@@ -2,6 +2,7 @@
 package com.ivan.musiclog;
 
 import com.ivan.musiclog.dto.AlbumReviewResponse;
+import com.ivan.musiclog.dto.TopAlbumsResponse;
 import com.ivan.musiclog.dto.UpdateAlbumReviewRequest;
 import com.ivan.musiclog.entity.*;
 import com.ivan.musiclog.exception.AccessDeniedException;
@@ -375,5 +376,51 @@ public class AlbumReviewServiceTest {
 
         assertTrue(result.isEmpty());
         verify(albumReviewRepository).findAllByOrderByCreatedAtDesc(PageRequest.of(0, 1));
+    }
+
+    @Test
+    void getTopAlbums_shouldReturnMappedTopAlbumResponses() {
+        AlbumReviewRepository.TopAlbumsProjection p = mock(AlbumReviewRepository.TopAlbumsProjection.class);
+
+        when(p.getSpotifyAlbumId()).thenReturn("album-1");
+        when(p.getArtistName()).thenReturn("abc");
+        when(p.getAlbumName()).thenReturn("name-1");
+        when(p.getUserCount()).thenReturn(1L);
+        when(p.getAverageRating()).thenReturn(5.0);
+        when(p.getImageUrl()).thenReturn("link-1");
+        when(albumReviewRepository.getTopRatedAlbums(6)).thenReturn(List.of(p));
+        List<TopAlbumsResponse> result = albumReviewService.getTopRatedAlbums(6);
+
+        assertEquals(1, result.size());
+        TopAlbumsResponse first = result.getFirst();
+
+        assertEquals("album-1", first.getSpotifyAlbumId());
+        assertEquals("abc", first.getArtistName());
+        assertEquals("name-1", first.getAlbumName());
+        assertEquals(1L, first.getUserCount());
+        assertEquals(5.0, first.getAverageRating());
+        assertEquals("link-1", first.getImageUrl());
+    }
+
+    @Test
+    void getTopAlbums_shouldCapSizeAtTwenty() {
+        when(albumReviewRepository.getTopRatedAlbums(20))
+                .thenReturn(List.of());
+
+        List<TopAlbumsResponse> result = albumReviewService.getTopRatedAlbums(100);
+
+        assertTrue(result.isEmpty());
+        verify(albumReviewRepository).getTopRatedAlbums(20);
+    }
+
+    @Test
+    void getTopAlbums_shouldRaiseSizeToAtLeastOne() {
+        when(albumReviewRepository.getTopRatedAlbums(1))
+                .thenReturn(List.of());
+
+        List<TopAlbumsResponse> result = albumReviewService.getTopRatedAlbums(0);
+
+        assertTrue(result.isEmpty());
+        verify(albumReviewRepository).getTopRatedAlbums(1);
     }
 }

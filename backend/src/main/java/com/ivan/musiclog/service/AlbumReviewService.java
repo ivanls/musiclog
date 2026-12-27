@@ -2,11 +2,9 @@ package com.ivan.musiclog.service;
 
 import com.ivan.musiclog.dto.AlbumReviewResponse;
 import com.ivan.musiclog.dto.CreateAlbumReviewRequest;
+import com.ivan.musiclog.dto.TopAlbumsResponse;
 import com.ivan.musiclog.dto.UpdateAlbumReviewRequest;
-import com.ivan.musiclog.entity.Album;
-import com.ivan.musiclog.entity.AlbumListen;
-import com.ivan.musiclog.entity.AlbumReview;
-import com.ivan.musiclog.entity.User;
+import com.ivan.musiclog.entity.*;
 import com.ivan.musiclog.exception.AccessDeniedException;
 import com.ivan.musiclog.exception.AlbumReviewNotFoundException;
 import com.ivan.musiclog.repository.AlbumListenRepository;
@@ -212,6 +210,16 @@ public class AlbumReviewService {
         return response;
     }
 
+    public List<TopAlbumsResponse> getTopRatedAlbums(int size) {
+        int limit = Math.clamp(size, 1, 20);
+        List<TopAlbumsResponse> response = albumReviewRepository
+                .getTopRatedAlbums(limit)
+                .stream()
+                .map(this::toTopAlbumsResponse)
+                 .toList();
+        return response;
+    }
+
     private void validateReview(Integer rating, String reviewText) {
         if (rating == null) {
             throw new ResponseStatusException(
@@ -246,6 +254,17 @@ public class AlbumReviewService {
                 album.getName(),
                 album.getArtist().getName(),
                 album.getImageUrl()
+        );
+    }
+
+    private TopAlbumsResponse toTopAlbumsResponse(AlbumReviewRepository.TopAlbumsProjection p) {
+        return new TopAlbumsResponse(
+                p.getSpotifyAlbumId(),
+                p.getAlbumName(),
+                p.getImageUrl(),
+                p.getArtistName(),
+                p.getAverageRating(),
+                p.getUserCount()
         );
     }
 }

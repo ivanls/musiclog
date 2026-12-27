@@ -56,6 +56,27 @@
   }
 }
 
+@if (topAlbums().length > 0) {
+  <section class="topAlbums">
+    <h2>Álbumes mejor valorados</h2>
+    <div class="review-cards">
+      @for (album of topAlbums(); track album.spotifyAlbumId) {
+        <a class="review-card" [routerLink]="['/album', album.spotifyAlbumId]">
+          @if (album.imageUrl) {
+            <img [src]="album.imageUrl" [alt]="album.albumName" />
+          }
+          <div class="review-body">
+            <h3>{{ album.albumName }}</h3>
+            <p>{{ album.artistName }}</p>
+            <p class="review-meta">{{album.averageRating.toFixed(1)}}/10</p>
+            <p>{{ album.userCount === 1 ? '1 reseña' : album.userCount + ' reseñas' }} </p>
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+}
+
 @if (recentReviews().length > 0) {
   <section class="recent">
     <h2>Ultimas reseñas de la comunidad</h2>

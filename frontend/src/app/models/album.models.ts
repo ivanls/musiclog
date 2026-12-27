@@ -40,3 +40,12 @@ export interface UpdateAlbumReviewRequest {
   rating?: number;
   reviewText?: string | null;
 }
+
+export interface TopAlbums {
+  spotifyAlbumId: string,
+  albumName: string,
+  imageUrl: string | null,
+  artistName: string,
+  averageRating: number,
+  userCount: number
+} 

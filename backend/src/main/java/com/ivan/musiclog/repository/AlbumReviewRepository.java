@@ -12,6 +12,15 @@ import java.util.List;
 
 public interface AlbumReviewRepository extends JpaRepository<AlbumReview, Long> {
 
+    interface TopAlbumsProjection {
+        String getSpotifyAlbumId();
+        String getAlbumName();
+        String getImageUrl();
+        String getArtistName();
+        double getAverageRating();
+        long getUserCount();
+    }
+
     boolean existsByAlbumListen_Id(Long albumListenId);
 
     List<AlbumReview> findByAlbumListen_Album_SpotifyAlbumIdOrderByCreatedAtDesc(String spotifyAlbumId);
@@ -52,4 +61,46 @@ public interface AlbumReviewRepository extends JpaRepository<AlbumReview, Long> 
     );
 
     List<AlbumReview> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    @Query(value = """
+SELECT
+            spotifyAlbumId,
+            albumName,
+            imageUrl,
+            artistName,
+            AVG(rating) AS averageRating,
+    COUNT(*) AS userCount
+    FROM (
+            SELECT
+                    r.album_listen_id,
+            r.rating,
+            r.created_at,
+            a.spotify_album_id AS spotifyAlbumId,
+            a.name AS albumName,
+            a.image_url AS imageUrl,
+            ar.name AS artistName,
+            ROW_NUMBER() OVER (
+    PARTITION BY r.album_listen_id
+    ORDER BY r.created_at DESC
+            ) AS rn
+    FROM album_reviews r
+    JOIN album_listens al
+    ON al.id = r.album_listen_id
+    JOIN albums a
+    ON a.id = al.album_id
+    JOIN artists ar
+    ON ar.id = a.artist_id
+    ) AS ranked
+    WHERE rn = 1
+    GROUP BY
+    spotifyAlbumId,
+    albumName,
+    imageUrl,
+    artistName
+    ORDER BY
+    averageRating DESC,
+    userCount DESC
+    LIMIT :size
+    """, nativeQuery = true)
+    List<TopAlbumsProjection> getTopRatedAlbums (@Param("size") int size);
 }
